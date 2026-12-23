@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>AI漫畫創作教室</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --ink:#2d2a55;
+        --ink-soft:#5a5680;
+        --paper:#f5f3ff;
+        --card:#ffffff;
+        --line:#e4e0fb;
+        --pink:#ff5d8f;
+        --pink-dark:#e0447c;
+        --blue:#2fb3ff;
+        --blue-dark:#1b93dd;
+        --violet:#7c5cff;
+        --violet-dark:#6547e0;
+        --yellow:#ffd23f;
+        --yellow-dark:#eab308;
+        --mint:#22c98d;
+        --mint-dark:#159a6a;
+        --orange:#ff8a3d;
+        --radius:22px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        font-family:"Noto Sans TC", system-ui, sans-serif;
+        color:var(--ink);
+        background-color:var(--paper);
+        background-image:
+          radial-gradient(circle, #ddd6ff 1.6px, transparent 1.7px),
+          radial-gradient(circle, #ffd9e7 1.6px, transparent 1.7px);
+        background-size:34px 34px, 46px 46px;
+        background-position:0 0, 12px 20px;
+        line-height:1.65;
+      }
+      h1,h2,h3,.display{ font-family:"Baloo 2","Noto Sans TC",sans-serif; letter-spacing:.01em; }
+      button{ font-family:inherit; cursor:pointer; }
+      input,select,textarea{ font-family:inherit; font-size:1rem; color:var(--ink); }
+      a{ color:var(--violet-dark); }
+
+      /* ---------- Header ---------- */
+      .topbar{
+        position:sticky; top:0; z-index:50;
+        background:rgba(255,255,255,.92);
+        backdrop-filter:blur(8px);
+        border-bottom:3px solid var(--line);
+      }
+      .topbar-inner{
+        max-width:1080px; margin:0 auto; padding:.55rem 1rem;
+        display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
+      }
+      .brand{ display:flex; align-items:center; gap:.6rem; margin-right:auto; min-width:0; }
+      .brand .mascot{ width:52px; height:52px; flex:none; }
+      .brand h1{ font-size:1.35rem; margin:0; line-height:1.15; }
+      .brand p{ margin:0; font-size:.8rem; color:var(--ink-soft); font-weight:700; }
+      .records-btn{
+        display:flex; align-items:center; gap:.55rem; text-decoration:none;
+        background:#eafff4; border:2.5px solid var(--mint); color:#0c6b47;
+        border-radius:999px; padding:.35rem .95rem .35rem .5rem;
+        box-shadow:0 4px 0 #b9ecd6; font-weight:900;
+      }
+      .records-btn:hover{ transform:translateY(-1px); }
+      .records-btn .rb-star{ width:34px; height:34px; flex:none; }
+      .records-btn .rb-title{ font-size:1rem; line-height:1.1; display:block; }
+      .records-btn .rb-sub{ font-size:.68rem; font-weight:700; color:#3d8b6c; display:block; }
+      .dl-btn{
+        background:var(--yellow); border:2.5px solid #d9a400; color:#5c4300;
+        border-radius:999px; padding:.45rem .95rem; font-weight:900; font-size:.92rem;
+        box-shadow:0 4px 0 #f3d67c;
+      }
+      .dl-btn:hover{ transform:translateY(-1px); }
+
+      /* ---------- Layout ---------- */
+      .wrap{ max-width:1080px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+      .hero-strip{
+        background:linear-gradient(100deg,#fff 30%,#fdf3ff);
+        border:2.5px solid var(--line); border-radius:var(--radius);
+        padding:1rem 1.2rem; margin-bottom:1rem;
+        display:flex; gap:1rem; align-items:center; flex-wrap:wrap;
+      }
+      .hero-strip h2{ margin:0 0 .2rem; font-size:1.3rem; }
+      .hero-strip p{ margin:0; color:var(--ink-soft); font-size:.95rem; max-width:640px; }
+      .hero-strip .sparkles{ margin-left:auto; display:flex; gap:.4rem; }
+      .hero-strip .sparkles span{
+        width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+        font-family:"Baloo 2"; font-weight:800; color:#fff; font-size:1.05rem;
+      }
+
+      /* ---------- Step nav ---------- */
+      .progress-track{ height:12px; background:#e9e5ff; border-radius:99px; overflow:hidden; margin:.4rem 0 .8rem; border:2px solid var(--line); }
+      .progress-fill{ height:100%; background:repeating-linear-gradient(45deg,var(--yellow) 0 14px,#ffdf6b 14px 28px); width:11%; transition:width .35s ease; }
+      .steps{ display:flex; gap:.45rem; flex-wrap:wrap; margin-bottom:1.1rem; }
+      .step-pill{
+        border:2.5px solid var(--line); background:#fff; color:var(--ink-soft);
+        border-radius:999px; padding:.42rem .8rem; font-weight:900; font-size:.9rem;
+        display:flex; align-items:center; gap:.45rem; min-height:2.6rem;
+      }
+      .step-pill .num{
+        width:24px;height:24px;border-radius:50%; background:#efeaff; color:var(--violet-dark);
+        display:grid; place-items:center; font-size:.82rem; font-family:"Baloo 2"; font-weight:800; flex:none;
+      }
+      .step-pill.active{ background:var(--yellow); border-color:var(--yellow-dark); color:#4d3800; box-shadow:0 4px 0 #f3d67c; }
+      .step-pill.active .num{ background:#fff; color:#b97e00; }
+      .step-pill.done{ border-color:#bfe9d6; color:#0c6b47; background:#eafff4; }
+      .step-pill.done .num{ background:var(--mint); color:#fff; }
+
+      /* ---------- Panels & cards ---------- */
+      .panel{ display:none; }
+      .panel.show{ display:block; animation:pop .3s ease; }
+      @keyframes pop{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+      @media (prefers-reduced-motion: reduce){ .panel.show{ animation:none; } html{ scroll-behavior:auto; } }
+      .card{
+        background:var(--card); border:2.5px solid var(--line); border-radius:var(--radius);
+        padding:1.2rem 1.25rem; margin-bottom:1rem;
+        box-shadow:0 6px 0 rgba(124,92,255,.07);
+      }
+      .card h2{ margin:.1rem 0 .4rem; font-size:1.45rem; display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
+      .card h3{ margin:1.1rem 0 .45rem; font-size:1.08rem; }
+      .card h3:first-of-type{ margin-top:.4rem; }
+      .card .lead{ color:var(--ink-soft); margin:.1rem 0 .8rem; }
+      .badge{
+        font-size:.75rem; font-weight:900; padding:.18rem .6rem; border-radius:999px; color:#fff;
+        font-family:"Noto Sans TC"; letter-spacing:.03em;
+      }
+      .badge.pink{ background:var(--pink); } .badge.blue{ background:var(--blue); }
+      .badge.violet{ background:var(--violet); } .badge.mint{ background:var(--mint); }
+      .badge.orange{ background:var(--orange); } .badge.yellow{ background:var(--yellow); color:#5c4300; }
+
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:0 1.1rem; }
+      .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:0 1.1rem; }
+      @media (max-width:720px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+      .field{ margin-bottom:.85rem; }
+      .field label{ display:block; font-weight:900; font-size:.93rem; margin-bottom:.3rem; }
+      .field label .req{ color:var(--pink); }
+      .field .hint{ font-size:.8rem; color:var(--ink-soft); font-weight:500; margin-top:.25rem; }
+      .field input[type="text"], .field input[type="number"], .field select, .field textarea{
+        width:100%; border:2.5px solid var(--line); border-radius:14px; padding:.55rem .75rem;
+        background:#fcfbff; outline:none;
+      }
+      .field textarea{ resize:vertical; }
+      .field input:focus, .field select:focus, .field textarea:focus{ border-color:var(--violet); background:#fff; box-shadow:0 0 0 3px #e7e1ff; }
+
+      .chips{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.45rem; }
+      .chip{
+        border:2px solid var(--line); background:#fff; border-radius:999px;
+        padding:.28rem .75rem; font-size:.86rem; font-weight:700; color:var(--ink-soft); min-height:2.25rem;
+      }
+      .chip:hover{ border-color:var(--violet); color:var(--violet-dark); }
+      .chip.on{ background:var(--violet); border-color:var(--violet-dark); color:#fff; box-shadow:0 3px 0 #c9bcff; }
+      .chips.pink .chip.on{ background:var(--pink); border-color:var(--pink-dark); box-shadow:0 3px 0 #ffc2d6; }
+      .chips.blue .chip.on{ background:var(--blue); border-color:var(--blue-dark); box-shadow:0 3px 0 #bde7ff; }
+
+      /* option cards (single select) */
+      .opt-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:.7rem; }
+      .opt{
+        text-align:left; border:2.5px solid var(--line); background:#fcfbff; border-radius:18px;
+        padding:.8rem .9rem; width:100%;
+      }
+      .opt b{ display:block; font-size:1rem; margin-bottom:.15rem; }
+      .opt span{ font-size:.83rem; color:var(--ink-soft); font-weight:500; display:block; line-height:1.5; }
+      .opt:hover{ border-color:var(--blue); }
+      .opt.on{ border-color:var(--blue-dark); background:#eaf7ff; box-shadow:0 4px 0 #bde7ff; }
+      .opt.on b{ color:#0d6fae; }
+      .opt-grid.pink .opt:hover{ border-color:var(--pink); }
+      .opt-grid.pink .opt.on{ border-color:var(--pink-dark); background:#fff0f5; box-shadow:0 4px 0 #ffc2d6; }
+      .opt-grid.pink .opt.on b{ color:var(--pink-dark); }
+
+      /* live character card */
+      .char-preview{
+        border-radius:18px; padding:1rem 1.1rem; border:2.5px dashed #c9bcff; background:#f7f4ff;
+      }
+      .char-preview.villain{ border-color:#ffb9d0; background:#fff5f8; }
+      .char-preview h4{ margin:0 0 .5rem; font-family:"Baloo 2","Noto Sans TC"; font-size:1.05rem; }
+      .char-preview dl{ margin:0; display:grid; grid-template-columns:auto 1fr; gap:.15rem .8rem; font-size:.92rem; }
+      .char-preview dt{ font-weight:900; color:var(--ink-soft); }
+      .char-preview dd{ margin:0; }
+
+      .prompt-box{
+        width:100%; border:2.5px solid var(--line); border-radius:14px; background:#fffdf5;
+        padding:.7rem .8rem; font-size:.9rem; line-height:1.7; resize:vertical;
+      }
+      .prompt-box.neg{ background:#fff5f8; }
+      .btn-row{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.7rem; align-items:center; }
+      .btn{
+        border-radius:999px; padding:.55rem 1.2rem; font-weight:900; font-size:.98rem;
+        border:2.5px solid transparent; min-height:2.9rem;
+      }
+      .btn.primary{ background:var(--violet); border-color:var(--violet-dark); color:#fff; box-shadow:0 4px 0 #c9bcff; }
+      .btn.pink{ background:var(--pink); border-color:var(--pink-dark); color:#fff; box-shadow:0 4px 0 #ffc2d6; }
+      .btn.blue{ background:var(--blue); border-color:var(--blue-dark); color:#fff; box-shadow:0 4px 0 #bde7ff; }
+      .btn.mint{ background:var(--mint); border-color:var(--mint-dark); color:#fff; box-shadow:0 4px 0 #b9ecd6; }
+      .btn.ghost{ background:#fff; border-color:var(--line); color:var(--ink-soft); box-shadow:0 4px 0 #eeeafd; }
+      .btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.08); }
+      .btn:disabled{ opacity:.55; cursor:wait; }
+      .copy-note{ font-size:.85rem; font-weight:900; color:var(--mint-dark); }
+
+      .nav-row{ display:flex; justify-content:space-between; gap:.7rem; margin-top:.4rem; flex-wrap:wrap; }
+      .status{ border-radius:14px; padding:.7rem .95rem; font-weight:700; font-size:.93rem; display:none; margin-top:.8rem; }
+      .status.ok{ display:block; background:#eafff4; border:2px solid #9fe3c3; color:#0c6b47; }
+      .status.err{ display:block; background:#fff0f3; border:2px solid #ffb9c9; color:#a11740; }
+      .status.info{ display:block; background:#eaf7ff; border:2px solid #a8dcff; color:#0d5c8c; }
+
+      /* turnaround layout map */
+      .layout-map{
+        display:grid; grid-template-columns:3fr 2fr; grid-template-rows:1fr 1fr; gap:.6rem; margin:.6rem 0;
+      }
+      .lm-cell{ border:2.5px solid var(--line); border-radius:16px; padding:.7rem .8rem; background:#fcfbff; }
+      .lm-cell b{ display:block; font-size:.95rem; margin-bottom:.25rem; }
+      .lm-cell ul{ margin:.2rem 0 0; padding-left:1.15rem; font-size:.85rem; color:var(--ink-soft); }
+      .lm-main{ grid-row:1 / span 2; background:#eaf7ff; border-color:#a8dcff; }
+      .lm-head{ background:#fff7e0; border-color:#ffe08a; }
+      .lm-detail{ background:#fff0f5; border-color:#ffb9d0; }
+      .lm-views{ display:flex; gap:.45rem; margin-top:.4rem; }
+      .lm-views span{ flex:1; text-align:center; background:#fff; border:2px dashed #a8dcff; border-radius:10px; padding:.45rem .2rem; font-weight:900; font-size:.85rem; }
+      @media (max-width:640px){ .layout-map{ grid-template-columns:1fr; grid-template-rows:auto; } .lm-main{ grid-row:auto; } }
+
+      .lock-list, .check-list{ list-style:none; margin:.4rem 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.45rem .9rem; }
+      @media (max-width:640px){ .lock-list,.check-list{ grid-template-columns:1fr; } }
+      .lock-list li, .check-list li{
+        background:#fcfbff; border:2px solid var(--line); border-radius:12px; padding:.5rem .75rem; font-size:.92rem; font-weight:700;
+        display:flex; gap:.55rem; align-items:flex-start;
+      }
+      .lock-list li::before{ content:""; width:14px; height:14px; flex:none; margin-top:.32rem; border-radius:4px; background:var(--violet); box-shadow:inset 0 0 0 3px #fff; border:2px solid var(--violet-dark); }
+      .check-list li::before{ content:""; width:14px; height:14px; flex:none; margin-top:.32rem; border-radius:50%; background:var(--mint); box-shadow:inset 0 0 0 3px #fff; border:2px solid var(--mint-dark); }
+      .mini-list{ margin:.3rem 0 .3rem; padding-left:1.25rem; font-size:.93rem; }
+      .mini-list li{ margin:.18rem 0; }
+
+      /* assembler */
+      .assemble-out{
+        background:#fffdf5; border:2.5px dashed var(--yellow-dark); border-radius:16px;
+        padding:.9rem 1rem; font-size:1.08rem; font-weight:900; line-height:1.8; margin-top:.6rem;
+      }
+      .seg-label{ font-weight:900; font-size:.95rem; margin:.9rem 0 .35rem; }
+      .seg-label:first-of-type{ margin-top:.2rem; }
+
+      /* script pages */
+      .page-card{ border:2.5px solid var(--line); border-radius:18px; padding:1rem 1.05rem; margin-bottom:.9rem; background:#fcfbff; }
+      .page-card header{ display:flex; align-items:center; gap:.6rem; margin-bottom:.6rem; }
+      .page-card header .pnum{
+        background:var(--violet); color:#fff; font-family:"Baloo 2"; font-weight:800;
+        border-radius:12px; padding:.15rem .7rem; font-size:1rem;
+      }
+      .page-card header button{ margin-left:auto; }
+      .del-page{ background:#fff; border:2px solid #ffb9c9; color:#a11740; border-radius:999px; padding:.25rem .8rem; font-weight:900; font-size:.85rem; }
+
+      details.teacher{ border:2.5px dashed #ffd9a8; background:#fffaf0; border-radius:var(--radius); padding:1rem 1.2rem; margin-top:1.2rem; }
+      details.teacher summary{ font-weight:900; font-size:1.05rem; cursor:pointer; padding:.3rem 0; }
+      details.teacher pre{
+        background:#2d2a55; color:#e8e6ff; border-radius:14px; padding:1rem; overflow-x:auto;
+        font-size:.8rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;
+      }
+      .foot-note{ text-align:center; color:var(--ink-soft); font-size:.85rem; margin-top:1.6rem; }
+      .save-note{ font-size:.82rem; color:var(--ink-soft); font-weight:700; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 4 L61 35 L94 36 L68 57 L77 90 L50 71 L23 90 L32 57 L6 36 L39 35 Z" fill="#ffd23f" stroke="#eab308" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="41" cy="48" r="3.6" fill="#2d2a55"/>
+            <circle cx="59" cy="48" r="3.6" fill="#2d2a55"/>
+            <path d="M43 58 Q50 64 57 58" fill="none" stroke="#2d2a55" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="33" cy="55" r="4.4" fill="#ffb9d0"/>
+            <circle cx="67" cy="55" r="4.4" fill="#ffb9d0"/>
+            <rect x="63" y="66" width="26" height="19" rx="4" fill="#2fb3ff" stroke="#1b93dd" stroke-width="2.5" transform="rotate(14 76 75)"/>
+            <path d="M69 71 L86 78 M69 77 L85 83" stroke="#fff" stroke-width="2.4" stroke-linecap="round" transform="rotate(14 76 75)"/>
+          </svg>
+          <div>
+            <h1>AI 漫畫創作教室</h1>
+            <p>一步一步，做出你自己的漫畫！</p>
+          </div>
+        </div>
+        <button class="dl-btn" id="btnDownloadTop" type="button">下載 HTML 檔</button>
+        <a class="records-btn" href="https://docs.google.com/spreadsheets/d/1HQxLnO7pUpNNV-1_7ZwyyoYe43uBCzcjeEj6h_QkazI/edit?usp=sharing" target="_blank" rel="noopener">
+          <svg class="rb-star" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 4 L61 35 L94 36 L68 57 L77 90 L50 71 L23 90 L32 57 L6 36 L39 35 Z" fill="#ffd23f" stroke="#eab308" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="41" cy="48" r="4" fill="#2d2a55"/><circle cx="59" cy="48" r="4" fill="#2d2a55"/>
+            <path d="M43 58 Q50 64 57 58" fill="none" stroke="#2d2a55" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <span><span class="rb-title">填寫記錄</span><span class="rb-sub">看自己與同學的作品</span></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="hero-strip">
+        <div>
+          <h2>歡迎來到漫畫創作闖關！</h2>
+          <p>照著 9 個任務一步步完成：設計主角、做三視圖設定板、設計反派、選畫風和世界、組裝呈現風格、寫腳本，最後讓 AI 幫你把提示詞組好，送出作品到全班的作品收藏。</p>
+        </div>
+        <div class="sparkles" aria-hidden="true">
+          <span style="background:var(--pink)">畫</span>
+          <span style="background:var(--blue)">想</span>
+          <span style="background:var(--violet)">創</span>
+          <span style="background:var(--mint)">作</span>
+        </div>
+      </div>
+
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <nav class="steps" id="stepNav" aria-label="創作步驟"></nav>
+
+      <!-- ============ STEP 1: 學生資料 + 主角 ============ -->
+      <section class="panel" data-panel="1">
+        <div class="card">
+          <h2><span class="badge pink">任務 1</span> 先填你的資料</h2>
+          <p class="lead">這三格要自己打字喔！填好之後，最後送出作品時會自動帶入，不用重打。</p>
+          <div class="grid3">
+            <div class="field">
+              <label for="fClass">班級 <span class="req">*</span></label>
+              <input type="text" id="fClass" placeholder="例：六年三班" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="fSeat">座號 <span class="req">*</span></label>
+              <input type="text" id="fSeat" inputmode="numeric" placeholder="例：12" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="fName">姓名 <span class="req">*</span></label>
+              <input type="text" id="fName" placeholder="例：王小明" autocomplete="off" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="fTitle">作品名稱</label>
+            <input type="text" id="fTitle" placeholder="例：星光魔法學院大冒險" autocomplete="off" />
+            <p class="hint">想不到名字沒關係，先寫故事，之後隨時可以回來改。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="badge blue">主角設計</span> 設計你的主角</h2>
+          <p class="lead">點一點下面的小標籤可以快速填入，也可以自己打字。右邊（手機是下方）的角色卡會即時跟著變！</p>
+          <div class="grid2">
+            <div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="heroName">主角名字</label>
+                  <input type="text" id="heroName" placeholder="例：小星" />
+                </div>
+                <div class="field">
+                  <label for="heroAge">年齡</label>
+                  <input type="text" id="heroAge" placeholder="例：12 歲" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="heroGender">性別</label>
+                <select id="heroGender">
+                  <option value="">請選擇</option>
+                  <option>女生</option><option>男生</option><option>其他／不設定</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="heroHair">髮型</label>
+                <input type="text" id="heroHair" placeholder="點下方標籤或自己打字" />
+                <div class="chips blue" data-fill="heroHair">
+                  <button type="button" class="chip">俏麗短髮</button>
+                  <button type="button" class="chip">雙馬尾</button>
+                  <button type="button" class="chip">高馬尾</button>
+                  <button type="button" class="chip">波浪長髮</button>
+                  <button type="button" class="chip">帥氣刺蝟頭</button>
+                  <button type="button" class="chip">丸子頭</button>
+                  <button type="button" class="chip">銀色狼尾</button>
+                  <button type="button" class="chip">辮子</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="heroHairColor">髮色</label>
+                <input type="text" id="heroHairColor" placeholder="點下方標籤或自己打字" />
+                <div class="chips blue" data-fill="heroHairColor">
+                  <button type="button" class="chip">櫻花粉</button>
+                  <button type="button" class="chip">天空藍</button>
+                  <button type="button" class="chip">栗子棕</button>
+                  <button type="button" class="chip">烏黑</button>
+                  <button type="button" class="chip">奶金色</button>
+                  <button type="button" class="chip">薄荷綠</button>
+                  <button type="button" class="chip">紫色漸層</button>
+                  <button type="button" class="chip">火焰紅</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="heroEyes">眼睛顏色</label>
+                <input type="text" id="heroEyes" placeholder="點下方標籤或自己打字" />
+                <div class="chips blue" data-fill="heroEyes">
+                  <button type="button" class="chip">琥珀金</button>
+                  <button type="button" class="chip">海水藍</button>
+                  <button type="button" class="chip">紫羅蘭</button>
+                  <button type="button" class="chip">翡翠綠</button>
+                  <button type="button" class="chip">深棕色</button>
+                  <button type="button" class="chip">異色瞳（金＋藍）</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="heroOutfit">服裝</label>
+                <input type="text" id="heroOutfit" placeholder="點下方標籤或自己打字" />
+                <div class="chips blue" data-fill="heroOutfit">
+                  <button type="button" class="chip">魔法學院制服＋短斗篷</button>
+                  <button type="button" class="chip">連帽外套＋牛仔褲</button>
+                  <button type="button" class="chip">武俠長袍</button>
+                  <button type="button" class="chip">太空飛行服</button>
+                  <button type="button" class="chip">運動服＋護腕</button>
+                  <button type="button" class="chip">蓬蓬裙＋小皮鞋</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>個性標籤（可以多選）</label>
+                <div class="chips blue" data-multi="heroTraits">
+                  <button type="button" class="chip">勇敢</button>
+                  <button type="button" class="chip">好奇心旺盛</button>
+                  <button type="button" class="chip">溫柔</button>
+                  <button type="button" class="chip">有點冒失</button>
+                  <button type="button" class="chip">聰明冷靜</button>
+                  <button type="button" class="chip">愛吃</button>
+                  <button type="button" class="chip">害羞</button>
+                  <button type="button" class="chip">熱血</button>
+                  <button type="button" class="chip">愛睡覺</button>
+                  <button type="button" class="chip">重朋友</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="heroPower">特殊能力／絕招</label>
+                <input type="text" id="heroPower" placeholder="例：能召喚星光護盾" />
+              </div>
+              <div class="field">
+                <label for="heroQuote">招牌台詞</label>
+                <input type="text" id="heroQuote" placeholder="例：「交給我吧！」" />
+              </div>
+              <div class="field">
+                <label for="heroWeak">弱點（有弱點的主角更可愛）</label>
+                <input type="text" id="heroWeak" placeholder="例：怕黑、方向感很差" />
+              </div>
+            </div>
+            <div>
+              <div class="char-preview" id="heroPreview"></div>
+              <h3>主角設計圖提示詞</h3>
+              <p class="lead" style="font-size:.9rem">把這段複製到 AI 繪圖工具，就能先畫出主角的設計圖。</p>
+              <textarea class="prompt-box" id="heroPrompt" rows="6" readonly></textarea>
+              <div class="btn-row">
+                <button type="button" class="btn blue" data-copy="heroPrompt">複製主角提示詞</button>
+                <span class="copy-note" data-note="heroPrompt"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-row">
+          <span></span>
+          <button type="button" class="btn primary" data-goto="2">下一關：三視圖設定板 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 2: 三視圖設定板 ============ -->
+      <section class="panel" data-panel="2">
+        <div class="card">
+          <h2><span class="badge violet">任務 2</span> 主角三視圖設定板</h2>
+          <p class="lead">漫畫最怕主角每一頁長得不一樣！「三視圖設定板」就是主角的身分證：先把正面、側面、背面和細節一次定好，之後每一頁都照著它畫，主角就不會走鐘。第 1 關填過的資料已經自動帶進來，你只要補上新欄位。</p>
+
+          <h3>步驟 A：補完主角基本資料</h3>
+          <div class="grid2">
+            <div class="field">
+              <label for="tRealAge">實際年齡</label>
+              <input type="text" id="tRealAge" placeholder="例：3000 歲（精靈）" />
+            </div>
+            <div class="field">
+              <label for="tLookAge">外表年齡</label>
+              <input type="text" id="tLookAge" placeholder="例：看起來約 16 歲" />
+            </div>
+            <div class="field">
+              <label for="tHeight">身高</label>
+              <input type="text" id="tHeight" placeholder="例：152 公分" />
+            </div>
+            <div class="field">
+              <label for="tWeight">體重</label>
+              <input type="text" id="tWeight" placeholder="例：43 公斤" />
+            </div>
+            <div class="field">
+              <label for="tBody">體型</label>
+              <input type="text" id="tBody" placeholder="點下方標籤或自己打字" />
+              <div class="chips" data-fill="tBody">
+                <button type="button" class="chip">嬌小纖細</button>
+                <button type="button" class="chip">標準勻稱</button>
+                <button type="button" class="chip">高挑修長</button>
+                <button type="button" class="chip">結實健壯</button>
+                <button type="button" class="chip">圓潤可愛</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tRace">種族</label>
+              <input type="text" id="tRace" placeholder="點下方標籤或自己打字" />
+              <div class="chips" data-fill="tRace">
+                <button type="button" class="chip">人類</button>
+                <button type="button" class="chip">精靈</button>
+                <button type="button" class="chip">魔法師</button>
+                <button type="button" class="chip">獸人</button>
+                <button type="button" class="chip">機器人</button>
+                <button type="button" class="chip">妖精</button>
+                <button type="button" class="chip">龍族</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tFace">臉型與五官</label>
+              <input type="text" id="tFace" placeholder="例：小巧瓜子臉、大眼睛、左眼下有小淚痣" />
+            </div>
+            <div class="field">
+              <label for="tShoes">鞋襪設計</label>
+              <input type="text" id="tShoes" placeholder="點下方標籤或自己打字" />
+              <div class="chips" data-fill="tShoes">
+                <button type="button" class="chip">深紅過膝長靴</button>
+                <button type="button" class="chip">白色運動鞋</button>
+                <button type="button" class="chip">黑色皮鞋＋白襪</button>
+                <button type="button" class="chip">布鞋</button>
+                <button type="button" class="chip">涼鞋</button>
+                <button type="button" class="chip">赤腳</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tAccessory">隨身配件</label>
+              <input type="text" id="tAccessory" placeholder="例：白色小側背包、玫瑰金手環" />
+            </div>
+            <div class="field">
+              <label for="tSignature">角色辨識特徵（讓人一眼認出他！）</label>
+              <input type="text" id="tSignature" placeholder="例：頭上有一根翹起的呆毛、圍巾永遠不拿下來" />
+            </div>
+            <div class="field" style="grid-column:1 / -1">
+              <label for="tAsym">左右側不對稱特徵（超重要！）</label>
+              <input type="text" id="tAsym" placeholder="例：手環戴在左手、辮子只綁左邊、右臉有疤" />
+              <div class="chips" data-fill="tAsym">
+                <button type="button" class="chip">左手戴手環</button>
+                <button type="button" class="chip">右手戴手環</button>
+                <button type="button" class="chip">只綁左邊辮子</button>
+                <button type="button" class="chip">左右雙辮子</button>
+                <button type="button" class="chip">右臉有小疤</button>
+                <button type="button" class="chip">左耳戴耳環</button>
+                <button type="button" class="chip">沒有不對稱特徵</button>
+              </div>
+              <p class="hint">AI 最容易把左右邊畫反！先寫清楚哪個配件在哪一邊，生成後也要檢查。</p>
+            </div>
+          </div>
+
+          <h3>步驟 B：先看懂設定板的版面</h3>
+          <div class="layout-map" aria-label="三視圖設定板版面示意">
+            <div class="lm-cell lm-main">
+              <b>左側約 60%：全身三視圖</b>
+              <div class="lm-views"><span>正面</span><span>左側 90°</span><span>背面</span></div>
+              <ul>
+                <li>三個視角身高、比例、服裝完全相同</li>
+                <li>自然 A 字站姿，雙臂略微離開身體</li>
+                <li>平視、正交投影，不裁切人物</li>
+              </ul>
+            </div>
+            <div class="lm-cell lm-head">
+              <b>右上：頭部六特寫</b>
+              <ul>
+                <li>正面／左側／右側／45 度側臉</li>
+                <li>左眼特寫、右眼特寫</li>
+              </ul>
+            </div>
+            <div class="lm-cell lm-detail">
+              <b>右下：服裝與細節六特寫</b>
+              <ul>
+                <li>上衣／下身／鞋襪／雙手</li>
+                <li>配件道具／最具辨識度的特徵</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>步驟 C：確認一致性鎖定清單</h3>
+          <p class="lead" style="font-size:.93rem">設定板會要求 AI 鎖定這 10 項，之後畫任何一頁都不可以變：</p>
+          <ul class="lock-list">
+            <li>角色身分</li><li>臉部五官</li><li>髮型與髮色</li><li>瞳孔顏色</li><li>身體比例</li>
+            <li>服裝設計</li><li>配件位置</li><li>左右側特徵</li><li>角色色彩</li><li>繪畫風格</li>
+          </ul>
+          <p class="lead" style="font-size:.93rem">輸出規格：16:9 橫式、高解析度、純白背景、專業動畫設定板排版、畫面中不出現文字與浮水印。</p>
+
+          <h3>步驟 D：複製你的三視圖提示詞</h3>
+          <p class="lead" style="font-size:.93rem">下面這份提示詞已經自動把你的主角資料代入，複製後貼到 AI 繪圖工具，再附上第 1 關的主角設計圖，生成結果會更一致。</p>
+          <textarea class="prompt-box" id="turnPrompt" rows="14" readonly></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn violet" style="background:var(--violet);border-color:var(--violet-dark);color:#fff;box-shadow:0 4px 0 #c9bcff" data-copy="turnPrompt">複製三視圖提示詞</button>
+            <span class="copy-note" data-note="turnPrompt"></span>
+          </div>
+          <h3>負面提示詞（有些工具可以另外貼）</h3>
+          <textarea class="prompt-box neg" id="negPrompt" rows="4" readonly></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn pink" data-copy="negPrompt">複製負面提示詞</button>
+            <span class="copy-note" data-note="negPrompt"></span>
+          </div>
+
+          <h3>步驟 E：生成後自己檢查這 7 件事</h3>
+          <ul class="check-list">
+            <li>手指數量正確，沒有多或少</li>
+            <li>左右邊特徵沒有被鏡像畫反</li>
+            <li>配件沒有消失或換位置</li>
+            <li>髮色、瞳孔顏色正確</li>
+            <li>三視圖的身高有對齊</li>
+            <li>服裝正面、側面、背面接得起來</li>
+            <li>畫面沒有多餘文字或浮水印</li>
+          </ul>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="1">← 上一關</button>
+          <button type="button" class="btn primary" data-goto="3">下一關：設計反派 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 3: 反派 ============ -->
+      <section class="panel" data-panel="3">
+        <div class="card">
+          <h2><span class="badge pink">任務 3</span> 設計反派</h2>
+          <p class="lead">有魅力的反派，故事才好看！想想他為什麼要做壞事——有理由的反派最讓人印象深刻。</p>
+          <div class="grid2">
+            <div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="vilName">反派名字</label>
+                  <input type="text" id="vilName" placeholder="例：暗影博士" />
+                </div>
+                <div class="field">
+                  <label for="vilRelation">和主角的關係</label>
+                  <input type="text" id="vilRelation" placeholder="點下方標籤或自己打字" />
+                  <div class="chips pink" data-fill="vilRelation">
+                    <button type="button" class="chip">宿敵</button>
+                    <button type="button" class="chip">昔日好友</button>
+                    <button type="button" class="chip">失散的家人</button>
+                    <button type="button" class="chip">神秘陌生人</button>
+                    <button type="button" class="chip">曾經的師父</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="vilOrigin">來歷</label>
+                <textarea id="vilOrigin" rows="2" placeholder="例：曾經是學院最優秀的學生，因為一場意外失去一切……"></textarea>
+              </div>
+              <div class="field">
+                <label for="vilLook">外型</label>
+                <input type="text" id="vilLook" placeholder="點下方標籤或自己打字" />
+                <div class="chips pink" data-fill="vilLook">
+                  <button type="button" class="chip">銀白長髮＋紅色眼睛</button>
+                  <button type="button" class="chip">戴著神秘面具</button>
+                  <button type="button" class="chip">高大魁梧、臉上有疤</button>
+                  <button type="button" class="chip">小個子但眼神銳利</button>
+                  <button type="button" class="chip">優雅貴族氣質</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="vilOutfit">服裝</label>
+                <input type="text" id="vilOutfit" placeholder="點下方標籤或自己打字" />
+                <div class="chips pink" data-fill="vilOutfit">
+                  <button type="button" class="chip">黑色長斗篷</button>
+                  <button type="button" class="chip">華麗軍裝</button>
+                  <button type="button" class="chip">暗色魔法袍</button>
+                  <button type="button" class="chip">高科技戰鬥裝甲</button>
+                  <button type="button" class="chip">破舊的實驗袍</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>個性標籤（可以多選）</label>
+                <div class="chips pink" data-multi="vilTraits">
+                  <button type="button" class="chip">冷靜狡猾</button>
+                  <button type="button" class="chip">傲慢</button>
+                  <button type="button" class="chip">瘋狂</button>
+                  <button type="button" class="chip">優雅從容</button>
+                  <button type="button" class="chip">心裡受過傷</button>
+                  <button type="button" class="chip">幽默感十足</button>
+                  <button type="button" class="chip">沉默寡言</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="vilPower">能力／武器</label>
+                <input type="text" id="vilPower" placeholder="例：能操控影子困住對手" />
+              </div>
+              <div class="field">
+                <label for="vilMotive">作惡的動機（他到底想要什麼？）</label>
+                <input type="text" id="vilMotive" placeholder="點下方標籤或自己打字" />
+                <div class="chips pink" data-fill="vilMotive">
+                  <button type="button" class="chip">想統治世界</button>
+                  <button type="button" class="chip">想搶奪傳說寶物</button>
+                  <button type="button" class="chip">想向主角復仇</button>
+                  <button type="button" class="chip">想證明自己最強</button>
+                  <button type="button" class="chip">想找回失去的人</button>
+                  <button type="button" class="chip">被黑暗力量控制</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="vilQuote">招牌台詞</label>
+                <input type="text" id="vilQuote" placeholder="例：「這座城市，遲早是我的。」" />
+              </div>
+            </div>
+            <div>
+              <div class="char-preview villain" id="vilPreview"></div>
+              <h3>反派設計圖提示詞</h3>
+              <textarea class="prompt-box" id="vilPrompt" rows="6" readonly></textarea>
+              <div class="btn-row">
+                <button type="button" class="btn pink" data-copy="vilPrompt">複製反派提示詞</button>
+                <span class="copy-note" data-note="vilPrompt"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="2">← 上一關</button>
+          <button type="button" class="btn primary" data-goto="4">下一關：選擇畫風 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 4: 畫風 ============ -->
+      <section class="panel" data-panel="4">
+        <div class="card">
+          <h2><span class="badge blue">任務 4</span> 選擇作品畫風</h2>
+          <p class="lead">畫風決定漫畫的「長相」。選一種你最喜歡的，全冊都要統一喔！</p>
+          <div class="opt-grid" id="artGrid"></div>
+          <div class="field" style="margin-top:1rem">
+            <label for="artCustom">或自己描述想要的畫風</label>
+            <input type="text" id="artCustom" placeholder="例：像蠟筆小新一樣簡單可愛的線條" />
+            <p class="hint">填了自訂畫風，就會優先使用你寫的。</p>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="3">← 上一關</button>
+          <button type="button" class="btn primary" data-goto="5">下一關：故事世界 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 5: 故事世界 ============ -->
+      <section class="panel" data-panel="5">
+        <div class="card">
+          <h2><span class="badge mint">任務 5</span> 選擇故事世界</h2>
+          <p class="lead">主角要在哪裡冒險？先選一個世界，再幫故事加上類型和氣氛。</p>
+          <div class="opt-grid" id="worldGrid"></div>
+          <div class="field" style="margin-top:1rem">
+            <label for="worldCustom">或自己描述你的世界</label>
+            <input type="text" id="worldCustom" placeholder="例：漂浮在雲海上的天空島嶼" />
+          </div>
+          <h3>故事類型（可以多選）</h3>
+          <div class="chips" data-multi="genres">
+            <button type="button" class="chip">大冒險</button>
+            <button type="button" class="chip">友情</button>
+            <button type="button" class="chip">解謎推理</button>
+            <button type="button" class="chip">搞笑日常</button>
+            <button type="button" class="chip">熱血比賽</button>
+            <button type="button" class="chip">守護家園</button>
+            <button type="button" class="chip">尋寶</button>
+            <button type="button" class="chip">成長故事</button>
+          </div>
+          <h3>故事氣氛（可以多選）</h3>
+          <div class="chips" data-multi="moods">
+            <button type="button" class="chip">歡樂</button>
+            <button type="button" class="chip">緊張刺激</button>
+            <button type="button" class="chip">溫馨感人</button>
+            <button type="button" class="chip">神秘</button>
+            <button type="button" class="chip">夢幻</button>
+            <button type="button" class="chip">熱血沸騰</button>
+          </div>
+          <div class="field" style="margin-top:1rem">
+            <label for="storyCore">一句話說你的故事（故事核心）</label>
+            <textarea id="storyCore" rows="2" placeholder="例：小星為了找回被偷走的星光，和朋友一起踏上打敗暗影博士的旅程。"></textarea>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="4">← 上一關</button>
+          <button type="button" class="btn primary" data-goto="6">下一關：呈現風格 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 6: 呈現風格組裝器 ============ -->
+      <section class="panel" data-panel="6">
+        <div class="card">
+          <h2><span class="badge orange">任務 6</span> 組裝漫畫呈現風格</h2>
+          <p class="lead">漫畫的「呈現風格」像組樂高一樣可以自己拼！從每個零件選一個，下面的句子會即時組好。選「自訂分格」還可以自己設計分格方式。</p>
+          <div id="assembler"></div>
+          <h3>你組好的呈現風格</h3>
+          <div class="assemble-out" id="assembleOut"></div>
+          <div class="btn-row">
+            <button type="button" class="btn blue" id="btnCopyAssemble">複製這句風格描述</button>
+            <span class="copy-note" id="assembleNote"></span>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="5">← 上一關</button>
+          <button type="button" class="btn primary" data-goto="7">下一關：寫腳本 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 7: 腳本 ============ -->
+      <section class="panel" data-panel="7">
+        <div class="card">
+          <h2><span class="badge violet">任務 7</span> 練習寫腳本</h2>
+          <p class="lead">一頁一頁慢慢寫：先想這頁要分幾格、每格畫什麼，再寫人物說的話。不知道怎麼開始？先寫第 1 頁「主角登場」就對了！可以自由增加或刪除頁數。</p>
+          <div id="pagesWrap"></div>
+          <div class="btn-row">
+            <button type="button" class="btn blue" id="btnAddPage">＋ 新增一頁</button>
+            <span class="save-note">目前共 <b id="pageCount">3</b> 頁</span>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="6">← 上一關</button>
+          <button type="button" class="btn primary" data-goto="8">下一關：提示詞工坊 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 8: 提示詞工坊 ============ -->
+      <section class="panel" data-panel="8">
+        <div class="card">
+          <h2><span class="badge yellow">任務 8</span> AI 提示詞工坊</h2>
+          <p class="lead">系統把你前面填的所有設定，自動組裝成每一頁一條完整提示詞。複製後貼到 AI 繪圖工具，再附上主角三視圖設定板，就能開始畫漫畫了！也可以直接修改框框裡的文字。</p>
+          <div id="workshopWrap"></div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btnCopyAllPrompts">複製全部頁面提示詞</button>
+            <span class="copy-note" id="allPromptsNote"></span>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="7">← 上一關</button>
+          <button type="button" class="btn primary" data-goto="9">最後一關：送出作品 →</button>
+        </div>
+      </section>
+
+      <!-- ============ STEP 9: 送出 ============ -->
+      <section class="panel" data-panel="9">
+        <div class="card">
+          <h2><span class="badge mint">任務 9</span> 送出你的作品！</h2>
+          <p class="lead">先檢查一次你的資料，沒問題就按「送出到 Google 試算表」。送出後，點右上角的「填寫記錄」就能看到自己和同學的作品。</p>
+          <div class="char-preview" id="submitSummary"></div>
+          <div class="btn-row" style="margin-top:1rem">
+            <button type="button" class="btn mint" id="btnSubmit">送出到 Google 試算表</button>
+            <button type="button" class="btn blue" id="btnCsv">匯出 CSV 備份</button>
+            <button type="button" class="btn ghost" id="btnDownload2">下載本頁 HTML 檔</button>
+          </div>
+          <div class="status" id="submitStatus" role="status"></div>
+          <p class="hint" style="margin-top:.9rem">小提醒：填寫內容會自動存成草稿在這台裝置的瀏覽器裡，關掉網頁下次打開還在；換一台裝置就不會跟過去喔。</p>
+          <div class="btn-row">
+            <button type="button" class="btn ghost" id="btnClearDraft">清除草稿，重新開始</button>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="8">← 上一關</button>
+          <span></span>
+        </div>
+      </section>
+
+      <details class="teacher">
+        <summary>老師專區：Google 試算表串接說明與 GAS 程式碼</summary>
+        <p>本頁已內建串接：學生按「送出到 Google 試算表」時，資料會直接送到老師的 Apps Script 端點，並寫入試算表。設定步驟（只需做一次）：</p>
+        <ol class="mini-list">
+          <li>打開 Google 試算表 → 擴充功能 → Apps Script，把下方程式碼整段貼上。</li>
+          <li>部署 → 新增部署 → 類型選「網頁應用程式」，執行身分選「我」，存取權選「任何人」。</li>
+          <li>把部署產生的網址寫回本頁原始碼最上方的 GAS_URL（本頁已填入老師提供的網址）。</li>
+          <li>試算表共用請設為「知道連結的人可以檢視」，學生點右上角「填寫記錄」即可查看全班作品。</li>
+          <li>部署後用瀏覽器打開該網址，看到「OK：AI漫畫創作教室 GAS 已啟動」代表 GAS 正常運作。</li>
+        </ol>
+        <pre id="gasCode">// ===== AI漫畫創作教室：Google 試算表接收程式（完整版）=====
+const SHEET_NAME = '學生作品';
+const HEADERS = ['繳交時間','班級','座號','姓名','作品名稱',
+  '主角設定','反派設定','畫風','故事世界','呈現風格',
+  '三視圖提示詞','腳本','提示詞'];
+
+// 第一次使用時可手動執行一次，先把工作表和表頭建好
+function setup() { getSheet_(); }
+
+// 部署完成後，用瀏覽器打開網頁應用程式網址，
+// 看到這行字就代表 GAS 有在運作
+function doGet() {
+  return ContentService
+    .createTextOutput('OK：AI漫畫創作教室 GAS 已啟動')
+    .setMimeType(ContentService.MimeType.TEXT);
+}
+
+// 網頁送出作品時會呼叫這支
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000); // 避免全班同時送出時寫入衝突
+  try {
+    const d = JSON.parse(e.postData.contents);
+    getSheet_().appendRow([
+      new Date(),
+      d.className   || '',
+      d.seatNo      || '',
+      d.studentName || '',
+      d.workTitle   || '',
+      d.hero        || '',
+      d.villain     || '',
+      d.artStyle    || '',
+      d.background  || '',
+      d.layoutStyle || '',
+      d.turnaroundPrompt || '',
+      d.script      || '',
+      d.prompts     || ''
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}</pre>
+        <div class="btn-row">
+          <button type="button" class="btn blue" id="btnCopyGas">複製 GAS 程式碼</button>
+          <span class="copy-note" id="gasNote"></span>
+        </div>
+      </details>
+
+      <p class="foot-note">AI 漫畫創作教室 ・ 寫好腳本、組好提示詞，就可以去 AI 繪圖工具把你的漫畫畫出來囉！</p>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+      /* ====== 老師已設定的串接網址 ====== */
+      var GAS_URL = "https://script.google.com/macros/s/AKfycby_gM09HkX6licAOkWHsDMfa76viRbRtQh5DCYl8dZoHypwBtFI-DcpibWIPpQQXanJ/exec";
+      var DRAFT_KEY = "aiMangaClassroomDraftV1";
+
+      var ART_STYLES = [
+        {name:"日系動畫電影水彩風", desc:"像動畫電影一樣，背景用水彩細膩描繪，光線柔和", en:"anime movie style, watercolor background, soft cinematic light"},
+        {name:"少年漫畫熱血風", desc:"線條有力、動作誇張，充滿速度線和衝擊感", en:"shonen manga style, dynamic action, bold ink lines, speed lines"},
+        {name:"少女漫畫唯美風", desc:"閃亮亮的眼睛、花朵和星星網點，畫面夢幻", en:"shojo manga style, sparkles, floral screentone, dreamy pastel"},
+        {name:"賽博龐克科幻風", desc:"霓虹燈、未來都市、高科技裝備，酷炫十足", en:"cyberpunk style, neon lights, futuristic city, high-tech"},
+        {name:"中國水墨風", desc:"用毛筆和墨色暈染，留白很多，很有詩意", en:"Chinese ink wash painting style, elegant brush strokes"},
+        {name:"歐美漫畫風", desc:"色彩鮮明濃烈、肌肉線條明顯，像超級英雄漫畫", en:"American comic book style, halftone dots, bold colors"},
+        {name:"Q版可愛風", desc:"頭大身體小，圓滾滾的超級可愛", en:"chibi style, super deformed, cute proportions"},
+        {name:"寫實電影感", desc:"像真人電影劇照一樣逼真，光影戲劇化", en:"cinematic realism, dramatic lighting, film still"},
+        {name:"復古昭和風", desc:"早期日本漫畫的味道，印刷質感懷舊", en:"retro Showa manga style, vintage print texture"},
+        {name:"像素遊戲風", desc:"像電玩遊戲一格一格的像素畫面", en:"pixel art, 16-bit retro game style"},
+        {name:"韓系條漫風", desc:"線條乾淨、上色柔和，手機條漫的感覺", en:"Korean webtoon style, clean lines, soft cel shading"},
+        {name:"繪本童話風", desc:"像故事繪本一樣溫暖，有手繪的質感", en:"picture book illustration, storybook style, warm texture"}
+      ];
+      var WORLDS = [
+        {name:"現代校園", desc:"教室、操場和放學路上的日常與小冒險"},
+        {name:"古代江湖", desc:"客棧、山林、武林高手和俠客的世界"},
+        {name:"魔法學院", desc:"學咒語、養魔寵，和同學一起修練魔法"},
+        {name:"未來都市", desc:"飛行車、機器人和高樓林立的 2150 年"},
+        {name:"太空冒險", desc:"駕駛太空船，在星球之間旅行探險"},
+        {name:"海底王國", desc:"人魚、珊瑚城堡和深海寶藏"},
+        {name:"恐龍荒島", desc:"流落荒島，身邊全是巨大的恐龍"},
+        {name:"妖怪小鎮", desc:"住著各種可愛妖怪的神秘小鎮"},
+        {name:"甜點王國", desc:"房子是餅乾做的，河流是巧克力"},
+        {name:"末日廢墟", desc:"文明消失後，在廢墟中尋找希望"}
+      ];
+      var SEGMENTS = [
+        {key:"format", label:"① 版面方向", options:["直式漫畫分鏡","橫式漫畫分鏡","傳統頁漫分鏡","正方形漫畫分鏡"]},
+        {key:"panels", label:"② 分格方式", options:["3～5格動態分格","規則方格分格","一頁一大格","四格漫畫","自訂分格"]},
+        {key:"bubble", label:"③ 對話框樣式", options:["圓角彩色對話框","傳統白色對話框","手寫塗鴉風對話框","無框旁白式對話"]},
+        {key:"sfx", label:"④ 擬聲字", options:["少量漫畫擬聲字","豐富誇張擬聲字","完全不用擬聲字"]},
+        {key:"color", label:"⑤ 色彩", options:["全彩鮮明","柔和粉彩","黑白網點","復古色調"]},
+        {key:"ratio", label:"⑥ 頁面比例", options:["9:16 直式","16:9 橫式","1:1 正方形","4:3 傳統"]}
+      ];
+      var NEG_PROMPT = "角色不一致、五官變形、髮型改變、髮色錯誤、瞳孔顏色錯誤、服裝變形、服裝顏色改變、配件消失、左右側特徵顛倒、鏡像錯誤、多餘手指、缺少手指、兩隻左手、兩隻右手、多餘肢體、人體結構錯誤、身體比例不合理、人物裁切、誇張透視、模糊線條、低解析度、3D渲染、真人攝影、浮水印、文字、複雜背景";
+      var STEP_NAMES = ["學生資料・主角","三視圖設定板","設計反派","畫風","故事世界","呈現風格","寫腳本","提示詞工坊","送出作品"];
+
+      var state = {
+        step: 1,
+        student: {className:"", seatNo:"", name:"", title:""},
+        hero: {name:"", age:"", gender:"", hair:"", hairColor:"", eyes:"", outfit:"", traits:[], power:"", quote:"", weak:""},
+        turn: {realAge:"", lookAge:"", height:"", weight:"", body:"", race:"", face:"", shoes:"", accessory:"", signature:"", asym:""},
+        villain: {name:"", relation:"", origin:"", look:"", outfit:"", traits:[], power:"", motive:"", quote:""},
+        art: "", artCustom: "",
+        world: "", worldCustom: "", genres: [], moods: [], storyCore: "",
+        layout: {format:"直式漫畫分鏡", panels:"3～5格動態分格", bubble:"圓角彩色對話框", sfx:"少量漫畫擬聲字", color:"全彩鮮明", ratio:"9:16 直式", panelsCustom:""},
+        pages: [blankPage(), blankPage(), blankPage()],
+        pagePrompts: {}
+      };
+      function blankPage(){ return {layout:"", scene:"", dialogue:"", narration:"", sfx:""}; }
+      function $(id){ return document.getElementById(id); }
+      function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+      function val(v, fallback){ v = (v||"").trim(); return v ? v : (fallback||"（未填寫）"); }
+
+      /* ---------- 草稿 ---------- */
+      var saveTimer = null;
+      function saveDraft(){
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function(){
+          try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); }catch(e){}
+        }, 350);
+      }
+      function loadDraft(){
+        try{
+          var raw = localStorage.getItem(DRAFT_KEY);
+          if(!raw) return;
+          var d = JSON.parse(raw);
+          ["student","hero","turn","villain","layout"].forEach(function(k){ if(d[k]) Object.assign(state[k], d[k]); });
+          if(typeof d.art === "string") state.art = d.art;
+          if(typeof d.artCustom === "string") state.artCustom = d.artCustom;
+          if(typeof d.world === "string") state.world = d.world;
+          if(typeof d.worldCustom === "string") state.worldCustom = d.worldCustom;
+          if(Array.isArray(d.genres)) state.genres = d.genres;
+          if(Array.isArray(d.moods)) state.moods = d.moods;
+          if(typeof d.storyCore === "string") state.storyCore = d.storyCore;
+          if(Array.isArray(d.pages) && d.pages.length) state.pages = d.pages;
+          if(d.pagePrompts) state.pagePrompts = d.pagePrompts;
+        }catch(e){}
+      }
+
+      /* ---------- 步驟導覽 ---------- */
+      var nav = $("stepNav");
+      STEP_NAMES.forEach(function(name, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "step-pill"; b.dataset.step = i+1;
+        b.innerHTML = '<span class="num">' + (i+1) + '</span>' + esc(name);
+        b.addEventListener("click", function(){ gotoStep(i+1); });
+        nav.appendChild(b);
+      });
+      function gotoStep(n){
+        state.step = n;
+        document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("show", +p.dataset.panel === n); });
+        nav.querySelectorAll(".step-pill").forEach(function(p){
+          var s = +p.dataset.step;
+          p.classList.toggle("active", s === n);
+          p.classList.toggle("done", s < n);
+        });
+        $("progressFill").style.width = (n / STEP_NAMES.length * 100) + "%";
+        if(n === 8) renderWorkshop();
+        if(n === 9) renderSummary();
+        window.scrollTo({top:0, behavior:"smooth"});
+        saveDraft();
+      }
+      document.querySelectorAll("[data-goto]").forEach(function(b){
+        b.addEventListener("click", function(){ gotoStep(+b.dataset.goto); });
+      });
+
+      /* ---------- 表單綁定 ---------- */
+      function bindText(id, obj, key, after){
+        var el = $(id);
+        el.value = obj[key] || "";
+        el.addEventListener("input", function(){ obj[key] = el.value; if(after) after(); saveDraft(); });
+        el.addEventListener("change", function(){ obj[key] = el.value; if(after) after(); saveDraft(); });
+      }
+      /* 填入型標籤：點了把文字放進輸入框 */
+      document.querySelectorAll("[data-fill]").forEach(function(group){
+        var input = $(group.dataset.fill);
+        group.querySelectorAll(".chip").forEach(function(chip){
+          chip.addEventListener("click", function(){
+            input.value = chip.textContent.trim();
+            input.dispatchEvent(new Event("input", {bubbles:true}));
+            input.focus();
+          });
+        });
+      });
+      /* 多選標籤 */
+      function bindMulti(groupName, arr, after){
+        var group = document.querySelector('[data-multi="' + groupName + '"]');
+        if(!group) return;
+        function paint(){
+          group.querySelectorAll(".chip").forEach(function(c){
+            c.classList.toggle("on", arr.indexOf(c.textContent.trim()) >= 0);
+          });
+        }
+        group.querySelectorAll(".chip").forEach(function(chip){
+          chip.addEventListener("click", function(){
+            var t = chip.textContent.trim(), i = arr.indexOf(t);
+            if(i >= 0) arr.splice(i,1); else arr.push(t);
+            paint(); if(after) after(); saveDraft();
+          });
+        });
+        paint();
+      }
+
+      /* ---------- 複製 ---------- */
+      function copyText(text, noteEl){
+        function done(){ if(noteEl){ noteEl.textContent = "已複製！"; setTimeout(function(){ noteEl.textContent = ""; }, 2200); } }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+        } else fallback();
+        function fallback(){
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try{ document.execCommand("copy"); }catch(e){}
+          document.body.removeChild(ta); done();
+        }
+      }
+      document.querySelectorAll("[data-copy]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var target = $(btn.dataset.copy);
+          copyText(target.value, document.querySelector('[data-note="' + btn.dataset.copy + '"]'));
+        });
+      });
+
+      /* ---------- 畫風 / 世界 選項卡 ---------- */
+      function buildOptGrid(gridId, items, getVal, setVal, after){
+        var grid = $(gridId);
+        items.forEach(function(item){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "opt"; b.dataset.name = item.name;
+          b.innerHTML = "<b>" + esc(item.name) + "</b><span>" + esc(item.desc) + "</span>";
+          b.addEventListener("click", function(){ setVal(item.name); paint(); if(after) after(); saveDraft(); });
+          grid.appendChild(b);
+        });
+        function paint(){
+          grid.querySelectorAll(".opt").forEach(function(o){ o.classList.toggle("on", o.dataset.name === getVal()); });
+        }
+        return paint;
+      }
+      var paintArt = buildOptGrid("artGrid", ART_STYLES, function(){ return state.art; }, function(v){ state.art = v; });
+      var paintWorld = buildOptGrid("worldGrid", WORLDS, function(){ return state.world; }, function(v){ state.world = v; });
+
+      /* ---------- 呈現風格組裝器 ---------- */
+      var asm = $("assembler");
+      SEGMENTS.forEach(function(seg){
+        var label = document.createElement("div");
+        label.className = "seg-label"; label.textContent = seg.label;
+        asm.appendChild(label);
+        var chips = document.createElement("div");
+        chips.className = "chips";
+        seg.options.forEach(function(opt){
+          var c = document.createElement("button");
+          c.type = "button"; c.className = "chip"; c.textContent = opt; c.dataset.seg = seg.key; c.dataset.val = opt;
+          c.addEventListener("click", function(){
+            state.layout[seg.key] = opt;
+            paintAssembler(); saveDraft();
+          });
+          chips.appendChild(c);
+        });
+        asm.appendChild(chips);
+        if(seg.key === "panels"){
+          var f = document.createElement("div");
+          f.className = "field"; f.id = "panelsCustomField"; f.style.display = "none"; f.style.marginTop = ".6rem";
+          f.innerHTML = '<label for="panelsCustom">自己設計分格方式</label><input type="text" id="panelsCustom" placeholder="例：第一格全頁大圖，接著 2 格小格特寫，最後 1 格斜切收尾" />';
+          asm.appendChild(f);
+        }
+      });
+      function layoutSentence(){
+        var p = state.layout;
+        var panels = p.panels === "自訂分格" ? (p.panelsCustom.trim() ? "自訂分格（" + p.panelsCustom.trim() + "）" : "自訂分格") : p.panels;
+        return [p.format, panels, p.bubble, p.sfx, p.color, p.ratio].join("＋");
+      }
+      function paintAssembler(){
+        asm.querySelectorAll(".chip").forEach(function(c){
+          c.classList.toggle("on", state.layout[c.dataset.seg] === c.dataset.val);
+        });
+        $("panelsCustomField").style.display = state.layout.panels === "自訂分格" ? "block" : "none";
+        var pc = $("panelsCustom");
+        if(pc && pc.value !== state.layout.panelsCustom) pc.value = state.layout.panelsCustom;
+        $("assembleOut").textContent = layoutSentence();
+      }
+      document.addEventListener("input", function(e){
+        if(e.target && e.target.id === "panelsCustom"){
+          state.layout.panelsCustom = e.target.value;
+          $("assembleOut").textContent = layoutSentence();
+          saveDraft();
+        }
+      });
+      $("btnCopyAssemble").addEventListener("click", function(){
+        copyText(layoutSentence(), $("assembleNote"));
+      });
+
+      /* ---------- 角色摘要 ---------- */
+      function heroSummaryText(){
+        var h = state.hero;
+        var lines = [
+          "名字：" + val(h.name),
+          "年齡：" + val(h.age) + "／性別：" + val(h.gender),
+          "髮型：" + val(h.hair) + "／髮色：" + val(h.hairColor) + "／眼睛：" + val(h.eyes),
+          "服裝：" + val(h.outfit),
+          "個性：" + (h.traits.length ? h.traits.join("、") : "（未填寫）"),
+          "特殊能力：" + val(h.power),
+          "招牌台詞：" + val(h.quote),
+          "弱點：" + val(h.weak)
+        ];
+        return lines.join("\n");
+      }
+      function villainSummaryText(){
+        var v = state.villain;
+        var lines = [
+          "名字：" + val(v.name),
+          "和主角的關係：" + val(v.relation),
+          "來歷：" + val(v.origin),
+          "外型：" + val(v.look),
+          "服裝：" + val(v.outfit),
+          "個性：" + (v.traits.length ? v.traits.join("、") : "（未填寫）"),
+          "能力／武器：" + val(v.power),
+          "作惡動機：" + val(v.motive),
+          "招牌台詞：" + val(v.quote)
+        ];
+        return lines.join("\n");
+      }
+      function artText(){ return state.artCustom.trim() || state.art || "（未選擇）"; }
+      function artEn(){
+        if(state.artCustom.trim()) return "";
+        var found = ART_STYLES.filter(function(a){ return a.name === state.art; })[0];
+        return found ? found.en : "";
+      }
+      function worldText(){
+        var w = state.worldCustom.trim() || state.world || "（未選擇）";
+        var extra = [];
+        if(state.genres.length) extra.push("類型：" + state.genres.join("、"));
+        if(state.moods.length) extra.push("氣氛：" + state.moods.join("、"));
+        if(state.storyCore.trim()) extra.push("故事核心：" + state.storyCore.trim());
+        return extra.length ? w + "（" + extra.join("；") + "）" : w;
+      }
+      function refreshPreviews(){
+        var h = state.hero;
+        $("heroPreview").innerHTML =
+          "<h4>主角角色卡</h4><dl>" +
+          "<dt>名字</dt><dd>" + esc(val(h.name)) + "</dd>" +
+          "<dt>年齡／性別</dt><dd>" + esc(val(h.age)) + "／" + esc(val(h.gender)) + "</dd>" +
+          "<dt>髮型髮色</dt><dd>" + esc(val(h.hair)) + "，" + esc(val(h.hairColor)) + "</dd>" +
+          "<dt>眼睛</dt><dd>" + esc(val(h.eyes)) + "</dd>" +
+          "<dt>服裝</dt><dd>" + esc(val(h.outfit)) + "</dd>" +
+          "<dt>個性</dt><dd>" + esc(h.traits.length ? h.traits.join("、") : "（未填寫）") + "</dd>" +
+          "<dt>能力</dt><dd>" + esc(val(h.power)) + "</dd>" +
+          "<dt>弱點</dt><dd>" + esc(val(h.weak)) + "</dd></dl>";
+        $("heroPrompt").value =
+          "請畫出一位漫畫主角的角色設計圖：高品質日系漫畫風格，全身站立，純色背景。" +
+          "角色資料——名字：" + val(h.name, "主角") + "，" + val(h.age, "") + val(h.gender, "") + "，" +
+          "髮型是" + val(h.hair) + "，髮色" + val(h.hairColor) + "，眼睛是" + val(h.eyes) + "，" +
+          "穿著" + val(h.outfit) + "。個性" + (h.traits.length ? h.traits.join("、") : "（未設定）") + "，" +
+          "特殊能力是" + val(h.power) + "。表情自信，姿勢自然，線條清晰，色彩柔和，不要文字和浮水印。";
+        var v = state.villain;
+        $("vilPreview").innerHTML =
+          "<h4>反派角色卡</h4><dl>" +
+          "<dt>名字</dt><dd>" + esc(val(v.name)) + "</dd>" +
+          "<dt>關係</dt><dd>" + esc(val(v.relation)) + "</dd>" +
+          "<dt>外型</dt><dd>" + esc(val(v.look)) + "</dd>" +
+          "<dt>服裝</dt><dd>" + esc(val(v.outfit)) + "</dd>" +
+          "<dt>個性</dt><dd>" + esc(v.traits.length ? v.traits.join("、") : "（未填寫）") + "</dd>" +
+          "<dt>能力</dt><dd>" + esc(val(v.power)) + "</dd>" +
+          "<dt>動機</dt><dd>" + esc(val(v.motive)) + "</dd></dl>";
+        $("vilPrompt").value =
+          "請畫出一位漫畫反派的角色設計圖：高品質日系漫畫風格，全身站立，純色背景。" +
+          "角色資料——名字：" + val(v.name, "反派") + "，外型：" + val(v.look) + "，穿著" + val(v.outfit) + "。" +
+          "個性" + (v.traits.length ? v.traits.join("、") : "（未設定）") + "，能力是" + val(v.power) + "。" +
+          "氣勢強大、眼神銳利，線條清晰，不要文字和浮水印。";
+        refreshTurnaround();
+      }
+
+      /* ---------- 三視圖提示詞組裝 ---------- */
+      function buildTurnaround(){
+        var h = state.hero, t = state.turn;
+        var L = [];
+        L.push("請擔任專業日本動畫人物設計師、漫畫角色設計師及動畫美術監督，為即將製作的長篇漫畫建立一份完整的主角設定板。");
+        L.push("本設定板將作為後續所有漫畫分鏡、故事插畫、角色動作及動畫影片的最高優先級角色參考依據。");
+        L.push("");
+        L.push("【一、繪圖風格】");
+        L.push("採用高品質日系漫畫與動畫美術風格：細膩、自然且柔和的日系動畫線條；精緻且具有辨識度的角色五官；清晰的二次元人物輪廓；自然的人體結構與身體比例；柔和的色彩及細膩的賽璐珞上色；具有層次感的頭髮及服裝細節；專業日本動畫角色設定集的呈現方式。不使用3D建模、真人攝影或過度寫實風格。若提供原始角色參考圖片，必須完整保留原始圖片的角色特徵與美術風格，不得擅自重新設計人物。");
+        L.push("");
+        L.push("【二、角色基本資料】");
+        L.push("- 角色姓名：" + val(h.name));
+        L.push("- 性別：" + val(h.gender));
+        L.push("- 實際年齡：" + val(t.realAge, h.age));
+        L.push("- 外表年齡：" + val(t.lookAge));
+        L.push("- 身高：" + val(t.height));
+        L.push("- 體重：" + val(t.weight));
+        L.push("- 體型：" + val(t.body));
+        L.push("- 種族：" + val(t.race));
+        L.push("- 個性：" + (h.traits.length ? h.traits.join("、") : "（未填寫）"));
+        L.push("- 髮型：" + val(h.hair));
+        L.push("- 髮色：" + val(h.hairColor));
+        L.push("- 瞳孔顏色：" + val(h.eyes));
+        L.push("- 臉型與五官：" + val(t.face));
+        L.push("- 服裝設計：" + val(h.outfit));
+        L.push("- 鞋襪設計：" + val(t.shoes));
+        L.push("- 隨身配件：" + val(t.accessory));
+        L.push("- 特殊能力：" + val(h.power));
+        L.push("- 角色辨識特徵：" + val(t.signature));
+        L.push("- 左右側不對稱特徵：" + val(t.asym));
+        L.push("");
+        L.push("【三、全身人物三視圖】");
+        L.push("畫面左側占整體版面約60%，依序繪製：1. 正面全身視圖（Front View）。2. 左側90度全身視圖（Left Side View）。3. 背面全身視圖（Back View）。所有視角必須維持完全相同的角色設定：相同的頭身比例及身高、相同的臉型五官及髮型、相同的服裝版型色彩及配件、相同的四肢長度及體型、相同的頭頂肩膀腰部膝蓋及腳底水平位置。採用自然A字站姿，雙臂略微離開身體；使用正交投影、平視鏡頭；不使用誇張透視或特殊運鏡；完整呈現人物，不得裁切。若角色具有不對稱髮型、單側配件、傷疤、刺青、魔法環或特殊裝飾，必須嚴格維持其實際左右側位置，不得因視角改變而鏡像翻轉。");
+        L.push("");
+        L.push("【四、頭部與五官設定】");
+        L.push("畫面右上方排列六張頭部細節參考圖：1. 正面頭部特寫。2. 左側90度頭部特寫。3. 右側90度頭部特寫。4. 45度側臉特寫。5. 左眼及瞳孔特寫。6. 右眼及瞳孔特寫。清楚呈現：頭髮分線及髮絲走向、瀏海形狀及髮尾長度、眉毛形狀、眼睛形狀及瞳孔顏色、鼻型及嘴唇、耳朵形狀、下顎及臉部輪廓、特殊印記及角色辨識特徵。所有頭部視角必須為同一個角色，不得改變角色年齡、五官比例及外貌。");
+        L.push("");
+        L.push("【五、服裝與角色細節設定】");
+        L.push("畫面右下方排列六張局部細節參考圖：1. 上衣、領口及袖口細節。2. 下身服裝及腰部細節。3. 鞋襪或赤腳足部細節。4. 雙手、手指及手腕細節。5. 隨身配件、背包或角色專屬道具。6. 角色最具辨識度的特殊特徵。所有細節必須與全身三視圖完全一致；服裝的正面、側面及背面結構必須合理，配件不得憑空出現或消失。");
+        L.push("");
+        L.push("【六、角色一致性控制指令】");
+        L.push("將此角色設定板視為後續漫畫製作的唯一主要人物參考標準（Master Character Reference）。後續所有漫畫畫面必須鎖定：角色身分（Character Identity Lock）、臉部五官（Facial Features Lock）、髮型與髮色（Hairstyle Lock）、瞳孔顏色（Eye Color Lock）、身體比例（Body Proportion Lock）、服裝設計（Costume Lock）、配件位置（Accessory Lock）、左右側特徵（Asymmetry Lock）、角色色彩（Color Palette Lock）、繪畫風格（Art Style Lock）。允許依照劇情改變角色的表情、動作、姿勢、光線、鏡頭角度及背景，但不得擅自改變角色的基本外貌及設定。");
+        L.push("");
+        L.push("【七、輸出規格】");
+        L.push("16:9橫式構圖；高解析度，建議4K；純白色背景；專業動畫角色設定板排版；清楚且均勻的光線；所有人物完整呈現；適當留白及清楚的區域分隔；不出現文字、標題、LOGO及浮水印；不出現社群媒體或UI介面元素。");
+        L.push("");
+        L.push("【八、負面提示詞】");
+        L.push("禁止出現：" + NEG_PROMPT + "。");
+        return L.join("\n");
+      }
+      function refreshTurnaround(){
+        var tp = $("turnPrompt");
+        if(tp) tp.value = buildTurnaround();
+        var np = $("negPrompt");
+        if(np && !np.value) np.value = NEG_PROMPT;
+      }
+
+      /* ---------- 腳本頁 ---------- */
+      function renderPages(){
+        var wrap = $("pagesWrap");
+        wrap.innerHTML = "";
+        state.pages.forEach(function(pg, i){
+          var card = document.createElement("div");
+          card.className = "page-card";
+          card.innerHTML =
+            "<header><span class='pnum'>第 " + (i+1) + " 頁</span>" +
+            (state.pages.length > 1 ? "<button type='button' class='del-page' data-del='" + i + "'>刪除這一頁</button>" : "") +
+            "</header>" +
+            "<div class='field'><label>分格安排</label><input type='text' data-pg='" + i + "' data-k='layout' placeholder='例：共 4 格，第 1 格大格主角登場' value='" + esc(pg.layout) + "' /></div>" +
+            "<div class='field'><label>畫面描述（這一頁畫了什麼）</label><textarea rows='3' data-pg='" + i + "' data-k='scene' placeholder='例：早晨的魔法學院門口，主角背著書包跑進校門，差點撞到反派……'>" + esc(pg.scene) + "</textarea></div>" +
+            "<div class='grid2'>" +
+            "<div class='field'><label>對話</label><textarea rows='2' data-pg='" + i + "' data-k='dialogue' placeholder='例：主角：「糟糕，要遲到了！」'>" + esc(pg.dialogue) + "</textarea></div>" +
+            "<div class='field'><label>旁白</label><textarea rows='2' data-pg='" + i + "' data-k='narration' placeholder='例：這一天，命運的齒輪開始轉動……'>" + esc(pg.narration) + "</textarea></div>" +
+            "</div>" +
+            "<div class='field'><label>擬聲字</label><input type='text' data-pg='" + i + "' data-k='sfx' placeholder='例：咚咚咚、唰——' value='" + esc(pg.sfx) + "' /></div>";
+          wrap.appendChild(card);
+        });
+        $("pageCount").textContent = state.pages.length;
+        wrap.querySelectorAll("[data-pg]").forEach(function(el){
+          el.addEventListener("input", function(){
+            state.pages[+el.dataset.pg][el.dataset.k] = el.value;
+            delete state.pagePrompts[el.dataset.pg];
+            saveDraft();
+          });
+        });
+        wrap.querySelectorAll("[data-del]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            state.pages.splice(+btn.dataset.del, 1);
+            state.pagePrompts = {};
+            renderPages(); saveDraft();
+          });
+        });
+      }
+      $("btnAddPage").addEventListener("click", function(){
+        state.pages.push(blankPage());
+        renderPages(); saveDraft();
+        var cards = $("pagesWrap").querySelectorAll(".page-card");
+        var last = cards[cards.length - 1];
+        if(last) last.scrollIntoView({behavior:"smooth", block:"center"});
+      });
+
+      /* ---------- 提示詞工坊 ---------- */
+      function buildPagePrompt(i){
+        var pg = state.pages[i], h = state.hero;
+        var parts = [];
+        parts.push("請繪製漫畫第 " + (i+1) + " 頁。");
+        parts.push("【畫風】" + artText() + (artEn() ? "（" + artEn() + "）" : ""));
+        parts.push("【故事世界】" + worldText());
+        parts.push("【呈現風格】" + layoutSentence());
+        parts.push("【主角】" + val(h.name, "主角") + "，" + val(h.hair) + "髮型、" + val(h.hairColor) + "髮色、" + val(h.eyes) + "眼睛，穿著" + val(h.outfit) + "，個性" + (h.traits.length ? h.traits.join("、") : "（未設定）") + "。主角外型必須與三視圖設定板完全一致，不得改變髮型、髮色、瞳孔顏色、服裝與配件位置。");
+        if(pg.layout.trim()) parts.push("【分格安排】" + pg.layout.trim());
+        parts.push("【畫面內容】" + val(pg.scene, "（尚未填寫畫面）"));
+        if(pg.dialogue.trim()) parts.push("【對話】" + pg.dialogue.trim());
+        if(pg.narration.trim()) parts.push("【旁白】" + pg.narration.trim());
+        if(pg.sfx.trim()) parts.push("【擬聲字】" + pg.sfx.trim());
+        parts.push("【品質要求】線條清晰、色彩和諧、人物比例正確、手指數量正確，不要浮水印。");
+        return parts.join("\n");
+      }
+      function allPromptsText(){
+        return state.pages.map(function(_, i){ return getPagePrompt(i); }).join("\n\n----------\n\n");
+      }
+      function getPagePrompt(i){
+        if(state.pagePrompts[i] != null && state.pagePrompts[i] !== "") return state.pagePrompts[i];
+        return buildPagePrompt(i);
+      }
+      function renderWorkshop(){
+        var wrap = $("workshopWrap");
+        wrap.innerHTML = "";
+        state.pages.forEach(function(_, i){
+          var box = document.createElement("div");
+          box.className = "page-card";
+          box.innerHTML =
+            "<header><span class='pnum'>第 " + (i+1) + " 頁提示詞</span></header>" +
+            "<textarea class='prompt-box' rows='9' data-wp='" + i + "'>" + esc(getPagePrompt(i)) + "</textarea>" +
+            "<div class='btn-row'><button type='button' class='btn blue' data-wcopy='" + i + "'>複製這一頁</button><span class='copy-note' data-wnote='" + i + "'></span></div>";
+          wrap.appendChild(box);
+        });
+        wrap.querySelectorAll("[data-wp]").forEach(function(ta){
+          ta.addEventListener("input", function(){ state.pagePrompts[+ta.dataset.wp] = ta.value; saveDraft(); });
+        });
+        wrap.querySelectorAll("[data-wcopy]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            var i = +btn.dataset.wcopy;
+            var ta = wrap.querySelector("[data-wp='" + i + "']");
+            copyText(ta.value, wrap.querySelector("[data-wnote='" + i + "']"));
+          });
+        });
+      }
+      $("btnCopyAllPrompts").addEventListener("click", function(){
+        renderWorkshopValues();
+        copyText(allPromptsText(), $("allPromptsNote"));
+      });
+      function renderWorkshopValues(){
+        document.querySelectorAll("[data-wp]").forEach(function(ta){
+          state.pagePrompts[+ta.dataset.wp] = ta.value;
+        });
+      }
+
+      /* ---------- 腳本文字 ---------- */
+      function scriptText(){
+        return state.pages.map(function(pg, i){
+          return "第 " + (i+1) + " 頁\n分格安排：" + val(pg.layout) + "\n畫面：" + val(pg.scene) + "\n對話：" + val(pg.dialogue) + "\n旁白：" + val(pg.narration) + "\n擬聲字：" + val(pg.sfx);
+        }).join("\n\n");
+      }
+      function collectPayload(){
+        return {
+          className: state.student.className.trim(),
+          seatNo: state.student.seatNo.trim(),
+          studentName: state.student.name.trim(),
+          workTitle: state.student.title.trim(),
+          hero: heroSummaryText(),
+          villain: villainSummaryText(),
+          artStyle: artText(),
+          background: worldText(),
+          layoutStyle: layoutSentence(),
+          turnaroundPrompt: buildTurnaround(),
+          script: scriptText(),
+          prompts: allPromptsText()
+        };
+      }
+
+      /* ---------- 送出 ---------- */
+      function renderSummary(){
+        var s = state.student;
+        $("submitSummary").innerHTML =
+          "<h4>送出前檢查</h4><dl>" +
+          "<dt>班級</dt><dd>" + esc(val(s.className)) + "</dd>" +
+          "<dt>座號</dt><dd>" + esc(val(s.seatNo)) + "</dd>" +
+          "<dt>姓名</dt><dd>" + esc(val(s.name)) + "</dd>" +
+          "<dt>作品名稱</dt><dd>" + esc(val(s.title)) + "</dd>" +
+          "<dt>主角</dt><dd>" + esc(val(state.hero.name)) + "</dd>" +
+          "<dt>反派</dt><dd>" + esc(val(state.villain.name)) + "</dd>" +
+          "<dt>畫風</dt><dd>" + esc(artText()) + "</dd>" +
+          "<dt>故事世界</dt><dd>" + esc(worldText()) + "</dd>" +
+          "<dt>呈現風格</dt><dd>" + esc(layoutSentence()) + "</dd>" +
+          "<dt>腳本頁數</dt><dd>" + state.pages.length + " 頁</dd></dl>";
+      }
+      function setStatus(kind, msg){
+        var el = $("submitStatus");
+        el.className = "status " + kind;
+        el.textContent = msg;
+      }
+      $("btnSubmit").addEventListener("click", function(){
+        var s = state.student;
+        if(!s.className.trim() || !s.seatNo.trim() || !s.name.trim()){
+          setStatus("err", "班級、座號、姓名還沒填好喔！先回到第 1 關把資料補上，再回來送出。");
+          return;
+        }
+        var btn = $("btnSubmit");
+        btn.disabled = true; btn.textContent = "送出中…";
+        var payload = collectPayload();
+        fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {"Content-Type": "text/plain;charset=utf-8"},
+          body: JSON.stringify(payload)
+        }).then(function(){
+          setStatus("ok", "送出完成！作品已經送往 Google 試算表。點右上角「填寫記錄」，重新整理試算表就能看到你和同學的作品。");
+        }).catch(function(){
+          setStatus("err", "網路好像有問題，送出失敗。可以先按「匯出 CSV 備份」把作品存下來，再告訴老師。");
+        }).finally(function(){
+          btn.disabled = false; btn.textContent = "送出到 Google 試算表";
+        });
+      });
+
+      /* ---------- CSV 匯出 ---------- */
+      function csvCell(v){
+        v = String(v == null ? "" : v);
+        return '"' + v.replace(/"/g, '""') + '"';
+      }
+      $("btnCsv").addEventListener("click", function(){
+        var d = collectPayload();
+        var headers = ["繳交時間","班級","座號","姓名","作品名稱","主角設定","反派設定","畫風","故事世界","呈現風格","三視圖提示詞","腳本","提示詞"];
+        var row = [new Date().toLocaleString("zh-TW"), d.className, d.seatNo, d.studentName, d.workTitle, d.hero, d.villain, d.artStyle, d.background, d.layoutStyle, d.turnaroundPrompt, d.script, d.prompts];
+        var csv = "\uFEFF" + headers.map(csvCell).join(",") + "\r\n" + row.map(csvCell).join(",") + "\r\n";
+        var blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "AI漫畫作品_" + (d.studentName || "未命名") + ".csv";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        setStatus("info", "CSV 備份已下載，可以交給老師手動貼到試算表。");
+      });
+
+      /* ---------- 下載 HTML ---------- */
+      function downloadHtml(){
+        var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+        var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ai-manga-classroom.html";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      }
+      $("btnDownloadTop").addEventListener("click", downloadHtml);
+      $("btnDownload2").addEventListener("click", downloadHtml);
+
+      /* ---------- 清除草稿 ---------- */
+      $("btnClearDraft").addEventListener("click", function(){
+        try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+        location.reload();
+      });
+
+      /* ---------- 老師專區：複製 GAS ---------- */
+      $("btnCopyGas").addEventListener("click", function(){
+        copyText($("gasCode").textContent, $("gasNote"));
+      });
+
+      /* ---------- 初始化 ---------- */
+      loadDraft();
+      bindText("fClass", state.student, "className");
+      bindText("fSeat", state.student, "seatNo");
+      bindText("fName", state.student, "name");
+      bindText("fTitle", state.student, "title");
+      bindText("heroName", state.hero, "name", refreshPreviews);
+      bindText("heroAge", state.hero, "age", refreshPreviews);
+      bindText("heroGender", state.hero, "gender", refreshPreviews);
+      bindText("heroHair", state.hero, "hair", refreshPreviews);
+      bindText("heroHairColor", state.hero, "hairColor", refreshPreviews);
+      bindText("heroEyes", state.hero, "eyes", refreshPreviews);
+      bindText("heroOutfit", state.hero, "outfit", refreshPreviews);
+      bindText("heroPower", state.hero, "power", refreshPreviews);
+      bindText("heroQuote", state.hero, "quote", refreshPreviews);
+      bindText("heroWeak", state.hero, "weak", refreshPreviews);
+      bindText("tRealAge", state.turn, "realAge", refreshTurnaround);
+      bindText("tLookAge", state.turn, "lookAge", refreshTurnaround);
+      bindText("tHeight", state.turn, "height", refreshTurnaround);
+      bindText("tWeight", state.turn, "weight", refreshTurnaround);
+      bindText("tBody", state.turn, "body", refreshTurnaround);
+      bindText("tRace", state.turn, "race", refreshTurnaround);
+      bindText("tFace", state.turn, "face", refreshTurnaround);
+      bindText("tShoes", state.turn, "shoes", refreshTurnaround);
+      bindText("tAccessory", state.turn, "accessory", refreshTurnaround);
+      bindText("tSignature", state.turn, "signature", refreshTurnaround);
+      bindText("tAsym", state.turn, "asym", refreshTurnaround);
+      bindText("vilName", state.villain, "name", refreshPreviews);
+      bindText("vilRelation", state.villain, "relation", refreshPreviews);
+      bindText("vilOrigin", state.villain, "origin", refreshPreviews);
+      bindText("vilLook", state.villain, "look", refreshPreviews);
+      bindText("vilOutfit", state.villain, "outfit", refreshPreviews);
+      bindText("vilPower", state.villain, "power", refreshPreviews);
+      bindText("vilMotive", state.villain, "motive", refreshPreviews);
+      bindText("vilQuote", state.villain, "quote", refreshPreviews);
+      bindText("artCustom", state, "artCustom");
+      bindText("worldCustom", state, "worldCustom");
+      bindText("storyCore", state, "storyCore");
+      bindMulti("heroTraits", state.hero.traits, refreshPreviews);
+      bindMulti("vilTraits", state.villain.traits, refreshPreviews);
+      bindMulti("genres", state.genres);
+      bindMulti("moods", state.moods);
+      paintArt(); paintWorld();
+      paintAssembler();
+      renderPages();
+      refreshPreviews();
+      $("negPrompt").value = NEG_PROMPT;
+      gotoStep(1);
+    })();
+    </script>
+  </body>
+</html>
