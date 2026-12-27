@@ -420,6 +420,210 @@
           <p class="status-line" id="gasStatus">正在連接 Google 後台…</p>
           <h3>資料在哪裡</h3>
           <p>作品圖片存放在 Google 雲端硬碟資料夾；作品、評價（按讚與星星）與留言紀錄都寫進 Google 試算表。想查看全班紀錄、或刪除不當留言時，直接打開試算表處理即可。</p>
+          <h3>更新 GAS 後台程式（新版，修上傳）</h3>
+          <p>網頁端已改用 Apps Script 接受的表單格式送出資料，後台也要換成下方的新版程式碼才收得到。換好後照步驟重新部署（網址不會變），上傳、按讚／星星、留言就會恢復正常。</p>
+          <ol class="steps">
+            <li>打開試算表，點「擴充功能 → Apps Script」，把編輯器裡的舊程式碼<b>全選刪掉</b>，貼上下方新版完整程式碼（可直接按下方按鈕複製）。</li>
+            <li>把程式碼最上方 <code class="inline">FOLDER_ID</code> 引號裡的文字，換成你原本那個收作品圖片的雲端硬碟資料夾 ID，然後存檔。</li>
+            <li>點「部署 → 管理部署」→ 選目前的部署、按鉛筆圖示編輯 →「版本」改選「<b>新版本</b>」→ 按「部署」。（只按儲存不會生效；部署後網址不變，不用再更換網頁。）</li>
+            <li>回到本頁重新整理，先自己上傳一部測試作品：作品牆有出現、試算表「作品」表多一列，就代表成功了。</li>
+          </ol>
+          <p style="margin-top:.8rem;"><button class="btn yellow" id="copyGas" type="button">複製新版 GAS 程式碼</button></p>
+          <details class="gas-details">
+            <summary>新版完整 GAS 程式碼（點開查看）</summary>
+            <pre id="gasCode">// ============================================================
+// AI 漫畫作品牆 — Google Apps Script 後台（新版）
+// 功能：上傳作品（圖片存雲端硬碟）、讀取作品牆、按讚／星星、留言
+// 本版重點：讀取網頁用「表單格式」送來的資料（payload 欄位），
+// 解決舊版 JSON 直送被 Apps Script 回 400、上傳假成功的問題。
+// ============================================================
+
+// ↓↓↓ 把下面引號裡的文字，換成你的 Google 雲端硬碟資料夾 ID ↓↓↓
+var FOLDER_ID = '在這裡貼上資料夾ID';
+
+var SHEET_WORKS = '作品';
+var SHEET_RATINGS = '評價';
+var SHEET_COMMENTS = '留言';
+
+var WORK_HEADERS = ['繳交時間', '作品ID', '班級', '座號', '姓名', '漫畫主題', '集數', '集標題', '形式', '作品簡介', '頁數', '頁面連結'];
+var RATING_HEADERS = ['時間', '作品ID', '班級', '座號', '姓名', '按讚', '星星'];
+var COMMENT_HEADERS = ['時間', '作品ID', '班級', '座號', '姓名', '評語內容'];
+
+function getSheet_(name, headers) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  } else if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+  }
+  return sh;
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- 讀取：作品牆開啟時會來要全部資料 ----------
+function doGet(e) {
+  try {
+    return jsonOut_({ ok: true, works: readWorks_(), ratings: readRatings_(), comments: readComments_() });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err), works: [], ratings: [], comments: [] });
+  }
+}
+
+function readWorks_() {
+  var sh = getSheet_(SHEET_WORKS, WORK_HEADERS);
+  var last = sh.getLastRow();
+  if (last &lt; 2) return [];
+  var rows = sh.getRange(2, 1, last - 1, WORK_HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i &lt; rows.length; i++) {
+    var r = rows[i];
+    if (!r[1]) continue;
+    var links = String(r[11] || '').split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+    out.push({
+      id: String(r[1]),
+      className: String(r[2]),
+      seatNo: String(r[3]),
+      name: String(r[4]),
+      theme: String(r[5]),
+      episode: Number(r[6]) || 1,
+      epTitle: String(r[7]),
+      format: String(r[8]),
+      intro: String(r[9]),
+      pageCount: Number(r[10]) || links.length,
+      pages: links,
+      createdAt: (r[0] instanceof Date) ? r[0].toISOString() : String(r[0])
+    });
+  }
+  return out;
+}
+
+function readRatings_() {
+  var sh = getSheet_(SHEET_RATINGS, RATING_HEADERS);
+  var last = sh.getLastRow();
+  if (last &lt; 2) return [];
+  var rows = sh.getRange(2, 1, last - 1, RATING_HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i &lt; rows.length; i++) {
+    var r = rows[i];
+    if (!r[1]) continue;
+    out.push({
+      workId: String(r[1]),
+      className: String(r[2]),
+      seatNo: String(r[3]),
+      name: String(r[4]),
+      like: (r[5] === true || String(r[5]).toLowerCase() === 'true'),
+      stars: Number(r[6]) || 0
+    });
+  }
+  return out;
+}
+
+function readComments_() {
+  var sh = getSheet_(SHEET_COMMENTS, COMMENT_HEADERS);
+  var last = sh.getLastRow();
+  if (last &lt; 2) return [];
+  var rows = sh.getRange(2, 1, last - 1, COMMENT_HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i &lt; rows.length; i++) {
+    var r = rows[i];
+    if (!r[1]) continue;
+    out.push({
+      workId: String(r[1]),
+      className: String(r[2]),
+      seatNo: String(r[3]),
+      name: String(r[4]),
+      text: String(r[5]),
+      createdAt: (r[0] instanceof Date) ? r[0].toISOString() : String(r[0])
+    });
+  }
+  return out;
+}
+
+// ---------- 寫入：上傳、評價、留言都從這裡進來 ----------
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(30000);
+    var data = parsePayload_(e);
+    if (!data || !data.action) return jsonOut_({ ok: false, error: '沒有收到資料，請確認網頁是新版' });
+    if (data.action === 'upload') return jsonOut_(handleUpload_(data));
+    if (data.action === 'rate') return jsonOut_(handleRate_(data));
+    if (data.action === 'comment') return jsonOut_(handleComment_(data));
+    return jsonOut_({ ok: false, error: '未知的 action: ' + data.action });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+function parsePayload_(e) {
+  // 新版網頁：表單格式，JSON 字串放在 payload 欄位
+  if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.payload) return JSON.parse(e.parameter.payload);
+  // 相容舊格式：直接送 JSON 內文
+  if (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) return JSON.parse(e.postData.contents);
+  return null;
+}
+
+function handleUpload_(data) {
+  if (!FOLDER_ID || FOLDER_ID.indexOf('貼上') &gt; -1) {
+    throw new Error('尚未設定 FOLDER_ID：請把程式碼最上方的 FOLDER_ID 換成雲端硬碟資料夾 ID');
+  }
+  var folder = DriveApp.getFolderById(FOLDER_ID);
+  var stamp = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMdd-HHmmss');
+  var base = data.className + '_' + data.seatNo + '號_' + data.name + '_' + data.theme + '_第' + data.episode + '集_' + stamp;
+  var pages = data.pages || [];
+  var urls = [];
+  for (var i = 0; i &lt; pages.length; i++) {
+    var p = pages[i];
+    var ext = (p.mimeType &amp;&amp; p.mimeType.indexOf('png') &gt; -1) ? '.png' : '.jpg';
+    var blob = Utilities.newBlob(Utilities.base64Decode(p.data), p.mimeType || 'image/jpeg', base + '_p' + (i + 1) + ext);
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    urls.push('https://drive.google.com/thumbnail?id=' + file.getId() + '&amp;sz=w1600');
+  }
+  var workId = 'w' + new Date().getTime();
+  getSheet_(SHEET_WORKS, WORK_HEADERS).appendRow([
+    new Date(), workId,
+    data.className || '', data.seatNo || '', data.name || '',
+    data.theme || '', Number(data.episode) || 1, data.epTitle || '',
+    data.format || '直式', data.intro || '', urls.length, urls.join(',')
+  ]);
+  return { ok: true, workId: workId, pageCount: urls.length };
+}
+
+function handleRate_(data) {
+  var sh = getSheet_(SHEET_RATINGS, RATING_HEADERS);
+  var key = String(data.workId) + '|' + String(data.className) + '|' + String(data.seatNo) + '|' + String(data.name);
+  var last = sh.getLastRow();
+  if (last &gt;= 2) {
+    var rows = sh.getRange(2, 1, last - 1, RATING_HEADERS.length).getValues();
+    for (var i = 0; i &lt; rows.length; i++) {
+      var r = rows[i];
+      var rk = String(r[1]) + '|' + String(r[2]) + '|' + String(r[3]) + '|' + String(r[4]);
+      if (rk === key) {
+        sh.getRange(i + 2, 6).setValue(data.like === true);
+        sh.getRange(i + 2, 7).setValue(Number(data.stars) || 0);
+        return { ok: true, updated: true };
+      }
+    }
+  }
+  sh.appendRow([new Date(), data.workId, data.className || '', data.seatNo || '', data.name || '', data.like === true, Number(data.stars) || 0]);
+  return { ok: true, updated: false };
+}
+
+function handleComment_(data) {
+  getSheet_(SHEET_COMMENTS, COMMENT_HEADERS).appendRow([
+    new Date(), data.workId, data.className || '', data.seatNo || '', data.name || '', data.text || ''
+  ]);
+  return { ok: true };
+}</pre>
+          </details>
         </div>
       </section>
     </main>
@@ -610,6 +814,16 @@
           body: JSON.stringify(payload)
         }).then(function(){ return true; }).catch(function(){ return false; });
       }
+      function gasPostForm(payload){
+        if (!state.gasUrl) return Promise.resolve(false);
+        var params = new URLSearchParams();
+        params.set('payload', JSON.stringify(payload));
+        return fetch(state.gasUrl, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: params.toString()
+        }).then(function(){ return true; }).catch(function(){ return false; });
+      }
       function loadFromGas(){
         if (!state.gasUrl) return Promise.resolve(false);
         return fetch(state.gasUrl, { method: 'GET' })
@@ -776,7 +990,7 @@
         }
         if (typeof patch.like !== 'undefined') found.like = patch.like;
         if (typeof patch.stars !== 'undefined') found.stars = patch.stars;
-        gasPost({ action: 'rate', workId: workId, className: id.className, seatNo: id.seatNo, name: id.name,
+        gasPostForm({ action: 'rate', workId: workId, className: id.className, seatNo: id.seatNo, name: id.name,
                   seatKey: k, like: found.like, stars: found.stars });
         return true;
       }
@@ -898,7 +1112,7 @@
         saveIdentity({ className: rc, seatNo: rs, name: rn });
         var c = { workId: w.id, className: rc, seatNo: rs, name: rn, text: text, createdAt: new Date().toISOString() };
         state.comments.push(c);
-        gasPost({ action: 'comment', workId: w.id, className: rc, seatNo: rs, name: rn, text: text });
+        gasPostForm({ action: 'comment', workId: w.id, className: rc, seatNo: rs, name: rn, text: text });
         $('commentText').value = '';
         st.textContent = '評語送出！謝謝你的鼓勵。'; st.className = 'status-line ok';
         renderComments(); renderWall(); renderGrades();
@@ -1041,7 +1255,7 @@
             return { name: p.file.name || ('page' + (i + 1) + '.jpg'), mimeType: p.file.type || 'image/jpeg', data: b64 };
           });
         })).then(function(pagesPayload){
-          return gasPost({ action: 'upload', className: className, seatNo: seatNo, name: name, theme: theme,
+          return gasPostForm({ action: 'upload', className: className, seatNo: seatNo, name: name, theme: theme,
             episode: episode, epTitle: epTitle, format: format, intro: intro, pages: pagesPayload });
         }).then(function(ok){
           if (!ok) throw new Error('post failed');
@@ -1051,7 +1265,7 @@
           finishUpload('上傳完成！你的作品已經貼上作品牆了。');
         }).catch(function(){
           btn.disabled = false;
-          st.textContent = '上傳失敗：請確認 GAS 網址正確、部署存取權是「任何人」，再試一次。'; st.className = 'status-line err';
+          st.textContent = '上傳失敗。若剛更新過 GAS，請確認已「新增部署」產生新版本再試一次；也請確認部署存取權是「任何人」。'; st.className = 'status-line err';
         });
 
         function finishUpload(msg){
@@ -1160,6 +1374,24 @@
         if (!st) return;
         if (ok){ st.textContent = '已連接 Google 後台，作品牆會自動同步最新資料。'; st.className = 'status-line ok'; }
         else { st.textContent = '目前連不上 Google 後台，請稍後重新整理頁面再試一次。'; st.className = 'status-line err'; }
+      }
+      var copyGasBtn = $('copyGas');
+      if (copyGasBtn){
+        copyGasBtn.addEventListener('click', function(){
+          var code = $('gasCode').textContent;
+          function done(){ toast('GAS 程式碼已複製，去 Apps Script 全選貼上吧'); }
+          function fallback(){
+            var ta = document.createElement('textarea');
+            ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); done(); }
+            catch(e){ toast('複製失敗，請展開程式碼區塊手動全選複製'); }
+            ta.remove();
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(code).then(done).catch(fallback);
+          } else { fallback(); }
+        });
       }
 
       /* ---------- init ---------- */
