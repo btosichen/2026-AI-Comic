@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>AI漫畫作品牆</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f4f1ff;
+        --bg-dot:#e4ddff;
+        --ink:#2d2a55;
+        --ink-soft:#5b5783;
+        --card:#ffffff;
+        --line:#ddd6fb;
+        --pink:#ff5d8f;
+        --pink-soft:#ffe3ee;
+        --blue:#2fa8f5;
+        --blue-soft:#dcf2ff;
+        --yellow:#ffc61a;
+        --yellow-soft:#fff3c4;
+        --green:#22bd7d;
+        --green-soft:#d8f7e9;
+        --purple:#7c5cff;
+        --purple-soft:#e9e2ff;
+        --orange:#ff8a3d;
+        --orange-soft:#ffe8d6;
+        --radius:18px;
+        --shadow:0 3px 0 rgba(45,42,85,.9);
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+        color:var(--ink);
+        background:var(--bg);
+        background-image:radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px);
+        background-size:26px 26px;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing:antialiased;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea{ min-height:2.5rem; }
+      button{ font-family:inherit; cursor:pointer; }
+      input, select, textarea{ font-family:inherit; font-size:1rem; color:var(--ink); }
+      img{ max-width:100%; }
+      .num{ font-family:"Baloo 2","Noto Sans TC",sans-serif; }
+
+      /* ---------- top bar ---------- */
+      .topbar{
+        position:sticky; top:0; z-index:40;
+        background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+        border-bottom:3px solid var(--ink);
+      }
+      .topbar-in{
+        max-width:1180px; margin:0 auto; padding:.55rem 1rem;
+        display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+      }
+      .logo{ display:flex; align-items:center; gap:.5rem; margin-right:.4rem; }
+      .logo svg{ width:40px; height:40px; flex:none; }
+      .logo .logo-t{ font-weight:900; font-size:1.06rem; line-height:1.15; }
+      .logo .logo-s{ font-size:.72rem; color:var(--ink-soft); font-weight:700; }
+      .nav{ display:flex; gap:.45rem; flex-wrap:wrap; margin-left:auto; align-items:center; }
+      .nav-btn{
+        border:2px solid var(--ink); background:#fff; color:var(--ink);
+        border-radius:999px; padding:.42rem .95rem; font-weight:800; font-size:.92rem;
+        box-shadow:0 2px 0 rgba(45,42,85,.9); transition:transform .08s ease, background .15s;
+      }
+      .nav-btn:active{ transform:translateY(2px); box-shadow:none; }
+      .nav-btn.active{ background:var(--yellow); }
+      .btn-upload{
+        border:2px solid var(--ink); background:var(--pink); color:#fff;
+        border-radius:999px; padding:.42rem 1.05rem; font-weight:900; font-size:.92rem;
+        box-shadow:0 2px 0 rgba(45,42,85,.9);
+      }
+      .btn-upload:active{ transform:translateY(2px); box-shadow:none; }
+      .gas-pill{
+        font-size:.75rem; font-weight:800; border-radius:999px; padding:.3rem .7rem;
+        border:2px dashed var(--ink-soft); color:var(--ink-soft); background:#fff;
+        display:inline-flex; align-items:center; gap:.35rem; min-height:2rem;
+      }
+      .gas-pill.on{ border-style:solid; border-color:var(--green); color:#0c7a4e; background:var(--green-soft); }
+      .gas-pill .dot{ width:9px; height:9px; border-radius:50%; background:#b9b4d9; flex:none; }
+      .gas-pill.on .dot{ background:var(--green); }
+
+      main{ max-width:1180px; margin:0 auto; padding:1.1rem 1rem 3rem; }
+
+      /* ---------- hero strip ---------- */
+      .hero{
+        background:#fff; border:3px solid var(--ink); border-radius:22px;
+        box-shadow:6px 6px 0 rgba(45,42,85,.9);
+        padding:1.05rem 1.2rem; display:flex; gap:1.1rem; align-items:center; flex-wrap:wrap;
+      }
+      .hero h1{ font-size:1.32rem; margin:0 0 .3rem; font-weight:900; }
+      .hero p{ margin:0; color:var(--ink-soft); font-size:.93rem; line-height:1.55; max-width:56ch; }
+      .hero-stats{ display:flex; gap:.6rem; margin-left:auto; flex-wrap:wrap; }
+      .stat{
+        border:2px solid var(--ink); border-radius:14px; padding:.45rem .8rem; text-align:center; min-width:86px;
+      }
+      .stat b{ display:block; font-size:1.3rem; line-height:1.1; }
+      .stat span{ font-size:.74rem; font-weight:800; color:var(--ink-soft); }
+      .stat.s-pink{ background:var(--pink-soft); } .stat.s-blue{ background:var(--blue-soft); }
+      .stat.s-yellow{ background:var(--yellow-soft); } .stat.s-green{ background:var(--green-soft); }
+
+      /* ---------- filters ---------- */
+      .filters{
+        margin-top:1.1rem; display:flex; gap:.55rem; flex-wrap:wrap; align-items:center;
+      }
+      .filters input[type="search"], .filters select{
+        border:2px solid var(--ink); border-radius:999px; background:#fff; padding:.45rem .95rem; font-weight:600;
+      }
+      .filters input[type="search"]{ flex:1 1 200px; }
+      .filters select{ flex:0 1 auto; }
+      .filters .hint{ font-size:.8rem; color:var(--ink-soft); font-weight:700; width:100%; }
+
+      /* ---------- wall ---------- */
+      .wall{ margin-top:1rem; columns:3 300px; column-gap:1.05rem; }
+      .work-card{
+        break-inside:avoid; margin:0 0 1.05rem; background:var(--card);
+        border:2.5px solid var(--ink); border-radius:var(--radius); overflow:hidden;
+        box-shadow:5px 5px 0 rgba(45,42,85,.16);
+      }
+      .work-cover{ position:relative; background:#efeafd; cursor:pointer; }
+      .work-cover img{ display:block; width:100%; aspect-ratio:3/3.4; object-fit:cover; object-position:top center; }
+      .work-cover.noimg{ aspect-ratio:3/2.2; display:flex; align-items:center; justify-content:center; font-size:2.4rem; }
+      .badge{
+        position:absolute; font-size:.74rem; font-weight:900; border:2px solid var(--ink);
+        border-radius:999px; padding:.14rem .6rem; background:#fff;
+      }
+      .badge-ep{ top:.55rem; left:.55rem; background:var(--yellow); }
+      .badge-fmt{ top:.55rem; right:.55rem; background:var(--blue-soft); }
+      .badge-bonus{ top:.55rem; left:.55rem; background:var(--pink); color:#fff; }
+      .work-body{ padding:.8rem .95rem .95rem; }
+      .work-theme{ font-size:.74rem; font-weight:900; color:var(--purple); letter-spacing:.04em; }
+      .work-title{ font-size:1.08rem; font-weight:900; margin:.15rem 0 .25rem; line-height:1.35; }
+      .work-author{ font-size:.83rem; color:var(--ink-soft); font-weight:700; }
+      .work-intro{ font-size:.88rem; line-height:1.55; margin:.5rem 0 .6rem; color:#3d3968; }
+      .work-meta{ display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; font-size:.85rem; font-weight:800; }
+      .stars-view{ color:#f5a623; letter-spacing:.08em; font-size:.95rem; }
+      .stars-view .dim{ color:#ddd6fb; }
+      .work-actions{ display:flex; gap:.5rem; margin-top:.75rem; }
+      .btn{
+        border:2px solid var(--ink); border-radius:999px; background:#fff; color:var(--ink);
+        font-weight:800; padding:.42rem .95rem; font-size:.9rem; box-shadow:0 2px 0 rgba(45,42,85,.9);
+      }
+      .btn:active{ transform:translateY(2px); box-shadow:none; }
+      .btn.primary{ background:var(--blue); color:#fff; flex:1; }
+      .btn.pink{ background:var(--pink); color:#fff; }
+      .btn.yellow{ background:var(--yellow); }
+      .btn.green{ background:var(--green); color:#fff; }
+      .btn.ghost{ box-shadow:none; }
+      .btn:disabled{ opacity:.55; cursor:not-allowed; }
+      .like-btn.liked{ background:var(--pink-soft); color:#d81b60; border-color:#d81b60; }
+
+      .empty{
+        margin-top:1.2rem; background:#fff; border:3px dashed var(--ink-soft); border-radius:22px;
+        padding:2.2rem 1.4rem; text-align:center;
+      }
+      .empty h2{ margin:.4rem 0 .5rem; font-size:1.25rem; }
+      .empty p{ color:var(--ink-soft); line-height:1.65; max-width:52ch; margin:0 auto 1rem; font-size:.94rem; }
+      .empty svg{ width:74px; height:74px; }
+
+      /* ---------- views ---------- */
+      .view{ display:none; }
+      .view.active{ display:block; }
+      .panel{
+        background:#fff; border:3px solid var(--ink); border-radius:22px;
+        box-shadow:6px 6px 0 rgba(45,42,85,.9); padding:1.2rem; margin-top:1.1rem;
+      }
+      .panel h2{ margin:0 0 .4rem; font-size:1.25rem; font-weight:900; }
+      .panel h3{ margin:1.2rem 0 .45rem; font-size:1.02rem; font-weight:900; }
+      .panel p, .panel li{ line-height:1.65; font-size:.94rem; }
+      .panel .sub{ color:var(--ink-soft); margin:0 0 .8rem; }
+
+      /* grade table */
+      .grade-scroll{ overflow-x:auto; }
+      table.grade{ border-collapse:collapse; width:100%; min-width:640px; font-size:.9rem; }
+      table.grade th, table.grade td{ border:2px solid var(--line); padding:.5rem .6rem; text-align:center; }
+      table.grade th{ background:var(--purple-soft); font-weight:900; }
+      table.grade td.name{ text-align:left; font-weight:800; }
+      table.grade td.total{ font-weight:900; font-size:1.05rem; background:var(--yellow-soft); }
+      .ep-dots{ display:inline-flex; gap:.28rem; }
+      .ep-dot{ width:26px; height:26px; border-radius:50%; border:2px solid var(--ink); display:inline-flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:900; background:#fff; color:var(--ink-soft); }
+      .ep-dot.done{ background:var(--green); color:#fff; border-color:var(--ink); }
+      .ep-dot.part{ background:var(--yellow); color:var(--ink); }
+      .ep-dot.bonus{ background:var(--pink); color:#fff; }
+      .rule-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.8rem; margin-top:.6rem; }
+      .rule-card{ border:2px solid var(--ink); border-radius:14px; padding:.75rem .9rem; }
+      .rule-card b{ display:block; font-size:1rem; margin-bottom:.2rem; }
+      .rule-card span{ font-size:.85rem; color:var(--ink-soft); line-height:1.55; display:block; }
+      .rule-card .pts{ font-size:1.35rem; color:var(--pink); }
+      .rule-card.c1{ background:var(--blue-soft);} .rule-card.c2{ background:var(--yellow-soft);}
+      .rule-card.c3{ background:var(--pink-soft);} .rule-card.c4{ background:var(--green-soft);}
+      .rule-card.c5{ background:var(--purple-soft);}
+
+      /* forms */
+      .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.8rem .9rem; }
+      .field{ display:flex; flex-direction:column; gap:.3rem; }
+      .field.full{ grid-column:1 / -1; }
+      .field label{ font-weight:900; font-size:.88rem; }
+      .field label .req{ color:var(--pink); }
+      .field .tip{ font-size:.78rem; color:var(--ink-soft); font-weight:600; }
+      .field input, .field select, .field textarea{
+        border:2px solid var(--ink); border-radius:12px; padding:.5rem .7rem; background:#fff; width:100%;
+      }
+      .field textarea{ resize:vertical; min-height:4.2rem; }
+      .seg{ display:flex; gap:.5rem; flex-wrap:wrap; }
+      .seg label{
+        border:2px solid var(--ink); border-radius:999px; padding:.5rem 1rem; font-weight:800; cursor:pointer;
+        background:#fff; display:inline-flex; align-items:center; gap:.4rem; min-height:2.5rem;
+      }
+      .seg input{ accent-color:var(--pink); width:1.1rem; height:1.1rem; min-height:0; }
+      .seg label:has(input:checked){ background:var(--yellow-soft); border-color:var(--ink); box-shadow:0 2px 0 rgba(45,42,85,.9); }
+      .drop{
+        border:3px dashed var(--purple); border-radius:16px; background:var(--purple-soft);
+        padding:1.1rem; text-align:center; font-weight:800; cursor:pointer;
+      }
+      .drop small{ display:block; font-weight:600; color:var(--ink-soft); margin-top:.3rem; }
+      .thumbs{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.7rem; }
+      .thumb{
+        width:104px; border:2px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; position:relative;
+      }
+      .thumb img{ width:100%; height:104px; object-fit:cover; display:block; }
+      .thumb .pg{ position:absolute; top:.25rem; left:.25rem; background:var(--ink); color:#fff; font-size:.7rem; font-weight:900; border-radius:999px; padding:.05rem .5rem; }
+      .thumb .tbtns{ display:flex; }
+      .thumb .tbtns button{ flex:1; border:none; border-top:2px solid var(--ink); background:#fff; font-weight:900; min-height:2rem; font-size:.85rem; }
+      .thumb .tbtns button + button{ border-left:2px solid var(--ink); }
+      .page-note{ font-weight:800; font-size:.88rem; margin-top:.55rem; }
+      .page-note.ok{ color:#0c7a4e; } .page-note.warn{ color:#c2570b; }
+      .status-line{ font-size:.88rem; font-weight:700; margin-top:.7rem; min-height:1.3em; }
+      .status-line.err{ color:#c2185b; } .status-line.ok{ color:#0c7a4e; }
+
+      /* modal */
+      .overlay{
+        position:fixed; inset:0; background:rgba(45,42,85,.55); z-index:60;
+        display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:1rem .6rem 2rem;
+      }
+      .overlay.open{ display:flex; }
+      .modal{
+        background:#fff; border:3px solid var(--ink); border-radius:22px; width:100%; max-width:860px;
+        box-shadow:8px 8px 0 rgba(45,42,85,.9); padding:1.15rem 1.2rem 1.3rem; margin-top:.4rem;
+      }
+      .modal-head{ display:flex; align-items:flex-start; gap:.8rem; }
+      .modal-head h2{ margin:0; font-size:1.3rem; font-weight:900; flex:1; line-height:1.35; }
+      .x-btn{
+        border:2px solid var(--ink); background:var(--yellow); border-radius:50%; width:42px; height:42px; flex:none;
+        font-size:1.15rem; font-weight:900; box-shadow:0 2px 0 rgba(45,42,85,.9);
+      }
+      .reader-meta{ color:var(--ink-soft); font-weight:700; font-size:.9rem; margin:.2rem 0 .8rem; }
+      .reader-vertical{ display:flex; flex-direction:column; gap:.4rem; background:#191736; border-radius:14px; padding:.5rem; max-height:62vh; overflow-y:auto; }
+      .reader-vertical img{ width:100%; display:block; border-radius:6px; background:#fff; }
+      .reader-h{ background:#191736; border-radius:14px; padding:.6rem; text-align:center; }
+      .reader-h img{ max-height:62vh; width:auto; max-width:100%; margin:0 auto; display:block; border-radius:6px; background:#fff; }
+      .reader-nav{ display:flex; align-items:center; justify-content:center; gap:.9rem; margin-top:.7rem; }
+      .reader-nav .pg-ind{ font-weight:900; font-size:1rem; }
+      .interact{ margin-top:1rem; border-top:2px dashed var(--line); padding-top:.9rem; }
+      .interact-row{ display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
+      .rate-stars{ display:inline-flex; gap:.15rem; }
+      .rate-stars button{
+        border:none; background:none; font-size:1.9rem; line-height:1; color:#ddd6fb; padding:.1rem .15rem; min-height:2.6rem; min-width:2.4rem;
+      }
+      .rate-stars button.on{ color:#f5a623; }
+      .comment{
+        border:2px solid var(--line); border-radius:14px; padding:.6rem .8rem; margin-top:.55rem; background:#fbf9ff;
+      }
+      .comment .c-head{ font-size:.8rem; font-weight:900; color:var(--ink-soft); }
+      .comment .c-body{ font-size:.93rem; line-height:1.55; margin-top:.15rem; white-space:pre-wrap; word-break:break-word; }
+      .id-row{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:.55rem; margin:.6rem 0; }
+      .id-row input{ border:2px solid var(--ink); border-radius:10px; padding:.45rem .6rem; width:100%; }
+
+      details.gas-details{ margin-top:1rem; border:2px solid var(--ink); border-radius:14px; overflow:hidden; }
+      details.gas-details summary{
+        background:var(--yellow-soft); font-weight:900; padding:.6rem .9rem; cursor:pointer; display:flex; align-items:center;
+      }
+      details.gas-details pre{
+        margin:0; background:#221f3d; color:#e8e4ff; padding:1rem; overflow-x:auto; font-size:.78rem; line-height:1.55;
+        max-height:480px; overflow-y:auto;
+      }
+      .steps{ counter-reset:st; padding-left:0; list-style:none; }
+      .steps li{ counter-increment:st; margin:.45rem 0; padding-left:2.2rem; position:relative; }
+      .steps li::before{
+        content:counter(st); position:absolute; left:0; top:.05rem; width:1.55rem; height:1.55rem;
+        background:var(--pink); color:#fff; border:2px solid var(--ink); border-radius:50%;
+        display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.85rem;
+      }
+      code.inline{ background:var(--purple-soft); border-radius:6px; padding:.05rem .4rem; font-size:.85em; font-weight:700; }
+      .toast{
+        position:fixed; left:50%; bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+        transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; font-weight:800;
+        border-radius:999px; padding:.65rem 1.3rem; z-index:99; opacity:0; pointer-events:none; transition:all .25s ease;
+        max-width:92vw; text-align:center; font-size:.92rem;
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      footer{ max-width:1180px; margin:0 auto; padding:0 1rem 2rem; color:var(--ink-soft); font-size:.8rem; font-weight:600; line-height:1.6; }
+
+      @media (max-width:640px){
+        .form-grid{ grid-template-columns:1fr; }
+        .id-row{ grid-template-columns:1fr 1fr; }
+        .hero-stats{ margin-left:0; }
+        .logo .logo-s{ display:none; }
+        .modal{ padding:1rem .85rem 1.1rem; }
+        .stat{ min-width:72px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 4l6.2 13.4L52 20l-10.4 9.4L44.6 44 32 36.6 19.4 44 22.4 29.4 12 20l13.8-2.6L32 4z" fill="#FFC61A" stroke="#2D2A55" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="26.5" cy="25" r="2.4" fill="#2D2A55"/>
+            <circle cx="37.5" cy="25" r="2.4" fill="#2D2A55"/>
+            <path d="M27 31c1.6 1.8 3.4 2.6 5 2.6s3.4-.8 5-2.6" stroke="#2D2A55" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="21" cy="29.5" r="2.6" fill="#FF9DBE"/>
+            <circle cx="43" cy="29.5" r="2.6" fill="#FF9DBE"/>
+          </svg>
+          <div>
+            <div class="logo-t">漫畫作品牆</div>
+            <div class="logo-s">上傳 · 欣賞 · 互評</div>
+          </div>
+        </div>
+        <span class="gas-pill" id="gasPill"><span class="dot"></span><span id="gasPillText">連接中…</span></span>
+        <nav class="nav">
+          <button class="nav-btn active" data-view="wallView" type="button">作品牆</button>
+          <button class="nav-btn" data-view="gradeView" type="button">成績換算</button>
+          <button class="nav-btn" data-view="teacherView" type="button">老師設定</button>
+          <button class="btn-upload" id="openUpload" type="button">＋ 上傳作品</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= WALL VIEW ================= -->
+      <section class="view active" id="wallView">
+        <div class="hero">
+          <div>
+            <h1>把全班的漫畫，貼上這面牆</h1>
+            <p>一個主題 3 集是基本功（每集 9～12 頁），第 4 集是加分挑戰。點開任何一部作品就能閱讀，別忘了給同學按讚、給星星、留一句鼓勵的評語——你的互評也會算進平時成績喔。</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat s-pink"><b class="num" id="statWorks">0</b><span>部作品</span></div>
+            <div class="stat s-blue"><b class="num" id="statStudents">0</b><span>位作者</span></div>
+            <div class="stat s-yellow"><b class="num" id="statLikes">0</b><span>個讚</span></div>
+            <div class="stat s-green"><b class="num" id="statComments">0</b><span>則評語</span></div>
+          </div>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="fSearch" placeholder="搜尋標題、主題或作者姓名…" aria-label="搜尋作品" />
+          <select id="fClass" aria-label="依班級篩選"><option value="">全部班級</option></select>
+          <select id="fTheme" aria-label="依主題篩選"><option value="">全部主題</option></select>
+          <select id="fEp" aria-label="依集數篩選">
+            <option value="">全部集數</option><option value="1">第 1 集</option><option value="2">第 2 集</option>
+            <option value="3">第 3 集</option><option value="4">第 4 集（加分）</option>
+          </select>
+          <select id="fSort" aria-label="排序">
+            <option value="new">最新上傳</option><option value="stars">星星最高</option>
+            <option value="likes">讚數最多</option><option value="comments">評語最多</option>
+          </select>
+          <span class="hint" id="wallHint"></span>
+        </div>
+
+        <div class="wall" id="wall"></div>
+
+        <div class="empty" id="wallEmpty">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="8" y="10" width="48" height="38" rx="6" fill="#E9E2FF" stroke="#2D2A55" stroke-width="3"/>
+            <rect x="15" y="17" width="15" height="24" rx="3" fill="#fff" stroke="#2D2A55" stroke-width="2.5"/>
+            <rect x="34" y="17" width="15" height="11" rx="3" fill="#FFC61A" stroke="#2D2A55" stroke-width="2.5"/>
+            <rect x="34" y="31" width="15" height="10" rx="3" fill="#FFE3EE" stroke="#2D2A55" stroke-width="2.5"/>
+            <path d="M14 54h36" stroke="#2D2A55" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h2 id="emptyTitle">牆上還空空的，來貼第一部作品吧！</h2>
+          <p id="emptyText">按下右上角「＋ 上傳作品」，填好班級、座號、姓名、主題和集數，再把漫畫頁面圖片依序選進來，就可以把你的作品貼上牆，和全班一起欣賞。</p>
+          <button class="btn pink" id="emptyUpload" type="button">＋ 上傳我的作品</button>
+        </div>
+      </section>
+
+      <!-- ================= GRADE VIEW ================= -->
+      <section class="view" id="gradeView">
+        <div class="panel">
+          <h2>平時成績換算（100 分）</h2>
+          <p class="sub">依作品牆上的上傳、星評、按讚與評語紀錄即時換算。老師也可以打開 Google 試算表查看每一筆原始紀錄。</p>
+          <div class="rule-grid">
+            <div class="rule-card c1"><b>完成度 <span class="pts num">60 分</span></b><span>第 1～3 集每集 20 分，每集需 9～12 頁；不足 9 頁時，每少 1 頁扣 1 分。</span></div>
+            <div class="rule-card c2"><b>同學星評 <span class="pts num">25 分</span></b><span>全班給你的平均星星 × 5（平均 4.2 顆星 ＝ 21 分）。</span></div>
+            <div class="rule-card c3"><b>人氣讚 <span class="pts num">10 分</span></b><span>每 1 個讚 0.5 分，最高 10 分。</span></div>
+            <div class="rule-card c4"><b>互評參與 <span class="pts num">5 分</span></b><span>有給同學留下評語就得分，鼓勵大家互相欣賞。</span></div>
+            <div class="rule-card c5"><b>第 4 集加分 <span class="pts num">+10 分</span></b><span>完成第 4 集且滿 9 頁加 10 分；總分以 100 分為上限。</span></div>
+          </div>
+          <h3>成績一覽</h3>
+          <div class="grade-scroll">
+            <table class="grade">
+              <thead>
+                <tr>
+                  <th>班級</th><th>座號</th><th>姓名</th><th>集數進度</th>
+                  <th>完成度<br />/ 60</th><th>星評<br />/ 25</th><th>人氣讚<br />/ 10</th>
+                  <th>互評<br />/ 5</th><th>第 4 集<br />加分</th><th>總分<br />/ 100</th>
+                </tr>
+              </thead>
+              <tbody id="gradeBody"></tbody>
+            </table>
+          </div>
+          <p class="sub" id="gradeEmpty" style="margin-top:.7rem;">目前還沒有作品紀錄，上傳作品後這裡會自動出現每位同學的換算分數。</p>
+          <button class="btn yellow" id="exportCsv" type="button">下載成績 CSV</button>
+        </div>
+      </section>
+
+      <!-- ================= TEACHER VIEW ================= -->
+      <section class="view" id="teacherView">
+        <div class="panel">
+          <h2>老師專區</h2>
+          <p class="sub">這個頁面已經連接好 Google 雲端後台，學生不用做任何設定，打開就能上傳作品、閱讀與互評。</p>
+          <p class="status-line" id="gasStatus">正在連接 Google 後台…</p>
+          <h3>資料在哪裡</h3>
+          <p>作品圖片存放在 Google 雲端硬碟資料夾；作品、評價（按讚與星星）與留言紀錄都寫進 Google 試算表。想查看全班紀錄、或刪除不當留言時，直接打開試算表處理即可。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      作品牆小提醒：評語請寫下你欣賞的地方或具體建議，不可以留下攻擊同學的文字；老師在試算表後台都看得到紀錄，也可以刪除不當留言。冒名上傳或冒名評分，老師查得到紀錄喔。
+    </footer>
+
+    <!-- ================= UPLOAD MODAL ================= -->
+    <div class="overlay" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="uploadTitle">上傳我的漫畫</h2>
+          <button class="x-btn" data-close="uploadOverlay" type="button" aria-label="關閉">✕</button>
+        </div>
+        <form id="uploadForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="uClass">班級 <span class="req">*</span></label>
+              <input id="uClass" required placeholder="例：六年三班" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="uSeat">座號 <span class="req">*</span></label>
+              <input id="uSeat" required inputmode="numeric" placeholder="例：12" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="uName">姓名 <span class="req">*</span></label>
+              <input id="uName" required placeholder="你的名字" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="uTheme">漫畫主題 <span class="req">*</span></label>
+              <input id="uTheme" required placeholder="例：星光魔法學院" autocomplete="off" />
+              <span class="tip">同一個主題的 3～4 集，請用一模一樣的主題名稱。</span>
+            </div>
+            <div class="field">
+              <label for="uEp">集數 <span class="req">*</span></label>
+              <select id="uEp" required>
+                <option value="1">第 1 集</option>
+                <option value="2">第 2 集</option>
+                <option value="3">第 3 集</option>
+                <option value="4">第 4 集（加分集）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="uEpTitle">這一集的標題 <span class="req">*</span></label>
+              <input id="uEpTitle" required placeholder="例：轉學生與會說話的貓" autocomplete="off" />
+            </div>
+            <div class="field full">
+              <label>漫畫形式 <span class="req">*</span></label>
+              <div class="seg">
+                <label><input type="radio" name="uFormat" value="直式" checked /> 直式（往下滑著讀）</label>
+                <label><input type="radio" name="uFormat" value="橫式" /> 橫式（一頁一頁翻）</label>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="uIntro">作品簡介（一句話介紹）</label>
+              <input id="uIntro" placeholder="例：膽小的魔法新生，靠一本會自己寫字的筆記本拯救學院！" autocomplete="off" />
+              <span class="tip">這句話會顯示在作品牆的卡片上，寫得吸引人，同學就更想點開來看。</span>
+            </div>
+            <div class="field full">
+              <label>漫畫頁面圖片 <span class="req">*</span></label>
+              <div class="drop" id="dropZone" role="button" tabindex="0">
+                點這裡選取圖片，或把圖片拖進來
+                <small>可一次選多張 JPG / PNG；第一張就是封面。選錯順序可以用縮圖下的 ← → 調整。</small>
+              </div>
+              <input type="file" id="uFiles" accept="image/*" multiple hidden />
+              <div class="thumbs" id="thumbs"></div>
+              <div class="page-note" id="pageNote">尚未選取頁面（每集標準 9～12 頁）</div>
+            </div>
+          </div>
+          <p class="status-line" id="uploadStatus"></p>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.6rem;">
+            <button class="btn pink" id="submitUpload" type="submit">貼上作品牆</button>
+            <button class="btn ghost" data-close="uploadOverlay" type="button">先不要</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= READER MODAL ================= -->
+    <div class="overlay" id="readerOverlay" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="readerTitle">作品</h2>
+          <button class="x-btn" data-close="readerOverlay" type="button" aria-label="關閉">✕</button>
+        </div>
+        <p class="reader-meta" id="readerMeta"></p>
+        <div id="readerBody"></div>
+        <div class="interact">
+          <div class="interact-row">
+            <button class="btn like-btn" id="readerLike" type="button">♡ 按讚</button>
+            <span style="font-weight:900;">給星星：</span>
+            <span class="rate-stars" id="rateStars"></span>
+            <span id="rateSummary" style="font-weight:800;color:var(--ink-soft);"></span>
+          </div>
+          <div class="id-row">
+            <input id="rClass" placeholder="你的班級" autocomplete="off" aria-label="你的班級" />
+            <input id="rSeat" placeholder="座號" inputmode="numeric" autocomplete="off" aria-label="你的座號" />
+            <input id="rName" placeholder="姓名" autocomplete="off" aria-label="你的姓名" />
+          </div>
+          <p class="tip" style="font-size:.78rem;color:var(--ink-soft);font-weight:600;margin:.1rem 0 .5rem;">按讚、給星星和留評語都要填你的班級／座號／姓名（避免冒名）；同一部作品每人只算一筆星評，重評會更新。</p>
+          <div class="field">
+            <label for="commentText" style="font-weight:900;font-size:.88rem;">留一句評語</label>
+            <textarea id="commentText" placeholder="例：主角的表情畫得超生動！第三頁的分格很有電影感，期待下一集～"></textarea>
+          </div>
+          <button class="btn green" id="submitComment" type="button" style="margin-top:.55rem;">送出評語</button>
+          <p class="status-line" id="readerStatus"></p>
+          <h3 style="margin:.9rem 0 .2rem;font-size:1rem;">同學的評語</h3>
+          <div id="commentList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+
+    <script>
+    (function(){
+      'use strict';
+      var $ = function(id){ return document.getElementById(id); };
+      var GAS_KEY = 'mangaWallGasUrl';
+      var HARDCODED_GAS_URL = 'https://script.google.com/macros/s/AKfycby8_F3aI5ANCN0vA-unFL81yNPKkT7LQV_nyFUAlmrzCE0ZvHGrucCCwjrm2Li_Z6LP/exec';
+      var ID_KEY = 'mangaWallIdentity';
+
+      var state = {
+        gasUrl: '',
+        works: [],      // {id,className,seatNo,name,theme,episode,epTitle,format,intro,pageCount,pages:[url],createdAt}
+        ratings: [],    // {workId,className,seatNo,name,like,stars}
+        comments: [],   // {workId,className,seatNo,name,text,createdAt}
+        uploadPages: [],// {url(dataURL or objectURL), file}
+        readerWork: null,
+        readerPage: 0
+      };
+
+      state.gasUrl = HARDCODED_GAS_URL;
+
+      /* ---------- helpers ---------- */
+      function esc(s){
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+      }
+      function toast(msg){
+        var t = $('toast'); t.textContent = msg; t.classList.add('show');
+        clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+      }
+      function identity(){
+        try { return JSON.parse(localStorage.getItem(ID_KEY) || '{}'); } catch(e){ return {}; }
+      }
+      function saveIdentity(id){
+        try { localStorage.setItem(ID_KEY, JSON.stringify(id)); } catch(e){}
+      }
+      function keyOf(c, s, n){ return String(c||'').trim() + '|' + String(s||'').trim() + '|' + String(n||'').trim(); }
+      function studentKey(w){ return keyOf(w.className, w.seatNo, w.name); }
+      function workStats(workId){
+        var likes = 0, starSum = 0, starCount = 0;
+        state.ratings.forEach(function(r){
+          if (r.workId !== workId) return;
+          if (r.like) likes++;
+          if (r.stars > 0){ starSum += r.stars; starCount++; }
+        });
+        var cCount = state.comments.filter(function(c){ return c.workId === workId; }).length;
+        return { likes: likes, avg: starCount ? starSum / starCount : 0, starCount: starCount, comments: cCount };
+      }
+      function myRating(workId){
+        var id = identity();
+        var k = keyOf(id.className, id.seatNo, id.name);
+        if (k === '||') return null;
+        for (var i = 0; i < state.ratings.length; i++){
+          var r = state.ratings[i];
+          if (r.workId === workId && keyOf(r.className, r.seatNo, r.name) === k) return r;
+        }
+        return null;
+      }
+      function starStr(avg){
+        var full = Math.round(avg);
+        var s = '';
+        for (var i = 1; i <= 5; i++) s += '<span class="' + (i <= full ? '' : 'dim') + '">★</span>';
+        return s;
+      }
+
+      /* ---------- GAS sync ---------- */
+      function gasPost(payload){
+        if (!state.gasUrl) return Promise.resolve(false);
+        return fetch(state.gasUrl, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).then(function(){ return true; }).catch(function(){ return false; });
+      }
+      function loadFromGas(){
+        if (!state.gasUrl) return Promise.resolve(false);
+        return fetch(state.gasUrl, { method: 'GET' })
+          .then(function(r){ return r.json(); })
+          .then(function(data){
+            if (data && Array.isArray(data.works)){
+              state.works = data.works;
+              state.ratings = Array.isArray(data.ratings) ? data.ratings : [];
+              state.comments = Array.isArray(data.comments) ? data.comments : [];
+              return true;
+            }
+            return false;
+          })
+          .catch(function(){ return false; });
+      }
+      function refreshAll(){
+        renderWall(); renderGrades(); updateGasPill();
+      }
+
+      /* ---------- views ---------- */
+      document.querySelectorAll('.nav-btn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+          $(btn.getAttribute('data-view')).classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      function showView(id){
+        document.querySelectorAll('.nav-btn').forEach(function(b){
+          b.classList.toggle('active', b.getAttribute('data-view') === id);
+        });
+        document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+        $(id).classList.add('active');
+      }
+
+      /* ---------- wall ---------- */
+      function updateGasPill(){
+        var pill = $('gasPill');
+        if (state.gasUrl){
+          pill.classList.add('on'); $('gasPillText').textContent = '已連接 Google 後台';
+        } else {
+          pill.classList.remove('on'); $('gasPillText').textContent = '試用模式（未連接後台）';
+        }
+      }
+      function fillFilterOptions(){
+        var classes = {}, themes = {};
+        state.works.forEach(function(w){ classes[w.className] = 1; themes[w.theme] = 1; });
+        var fc = $('fClass'), ft = $('fTheme');
+        var cv = fc.value, tv = ft.value;
+        fc.innerHTML = '<option value="">全部班級</option>' + Object.keys(classes).sort().map(function(c){ return '<option>' + esc(c) + '</option>'; }).join('');
+        ft.innerHTML = '<option value="">全部主題</option>' + Object.keys(themes).sort().map(function(c){ return '<option>' + esc(c) + '</option>'; }).join('');
+        fc.value = cv; ft.value = tv;
+      }
+      function renderWall(){
+        fillFilterOptions();
+        var q = $('fSearch').value.trim().toLowerCase();
+        var fc = $('fClass').value, ft = $('fTheme').value, fe = $('fEp').value, sort = $('fSort').value;
+        var list = state.works.filter(function(w){
+          if (fc && w.className !== fc) return false;
+          if (ft && w.theme !== ft) return false;
+          if (fe && String(w.episode) !== fe) return false;
+          if (q){
+            var hay = (w.epTitle + ' ' + w.theme + ' ' + w.name + ' ' + w.intro).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+        list.sort(function(a, b){
+          var sa = workStats(a.id), sb = workStats(b.id);
+          if (sort === 'stars') return sb.avg - sa.avg;
+          if (sort === 'likes') return sb.likes - sa.likes;
+          if (sort === 'comments') return sb.comments - sa.comments;
+          return String(b.createdAt).localeCompare(String(a.createdAt));
+        });
+
+        // stats
+        var students = {};
+        state.works.forEach(function(w){ students[studentKey(w)] = 1; });
+        var totalLikes = 0;
+        state.ratings.forEach(function(r){ if (r.like) totalLikes++; });
+        $('statWorks').textContent = state.works.length;
+        $('statStudents').textContent = Object.keys(students).length;
+        $('statLikes').textContent = totalLikes;
+        $('statComments').textContent = state.comments.length;
+
+        var wall = $('wall');
+        if (!list.length){
+          wall.innerHTML = '';
+          $('wallEmpty').style.display = state.works.length ? 'none' : 'block';
+          if (state.works.length){
+            $('wallEmpty').style.display = 'block';
+            $('emptyTitle').textContent = '沒有符合條件的作品';
+            $('emptyText').textContent = '換個關鍵字或把篩選條件清掉，再找找看。';
+          } else {
+            $('emptyTitle').textContent = '牆上還空空的，來貼第一部作品吧！';
+            $('emptyText').textContent = '按下右上角「＋ 上傳作品」，填好班級、座號、姓名、主題和集數，再把漫畫頁面圖片依序選進來，就可以把你的作品貼上牆，和全班一起欣賞。';
+          }
+        } else {
+          $('wallEmpty').style.display = 'none';
+          wall.innerHTML = list.map(function(w){
+            var st = workStats(w.id);
+            var mine = myRating(w.id);
+            var cover = w.pages && w.pages.length
+              ? '<img src="' + esc(w.pages[0]) + '" alt="' + esc(w.epTitle) + ' 封面" loading="lazy" />'
+              : '<span aria-hidden="true">🖼️</span>';
+            return '<article class="work-card">' +
+              '<div class="work-cover' + (w.pages && w.pages.length ? '' : ' noimg') + '" data-read="' + esc(w.id) + '">' + cover +
+                '<span class="badge ' + (Number(w.episode) === 4 ? 'badge-bonus' : 'badge-ep') + '">第 ' + esc(w.episode) + ' 集' + (Number(w.episode) === 4 ? ' · 加分' : '') + '</span>' +
+                '<span class="badge badge-fmt">' + esc(w.format) + ' · ' + esc(w.pageCount) + ' 頁</span>' +
+              '</div>' +
+              '<div class="work-body">' +
+                '<div class="work-theme">' + esc(w.theme) + '</div>' +
+                '<div class="work-title">' + esc(w.epTitle) + '</div>' +
+                '<div class="work-author">' + esc(w.className) + ' · ' + esc(w.seatNo) + ' 號 · ' + esc(w.name) + '</div>' +
+                (w.intro ? '<p class="work-intro">' + esc(w.intro) + '</p>' : '') +
+                '<div class="work-meta">' +
+                  '<span class="stars-view">' + starStr(st.avg) + '</span>' +
+                  '<span>' + (st.starCount ? st.avg.toFixed(1) + '（' + st.starCount + ' 人評）' : '還沒人評分') + '</span>' +
+                  '<span>♥ ' + st.likes + '</span><span>💬 ' + st.comments + '</span>' +
+                '</div>' +
+                '<div class="work-actions">' +
+                  '<button class="btn primary" type="button" data-read="' + esc(w.id) + '">開始閱讀</button>' +
+                  '<button class="btn like-btn' + (mine && mine.like ? ' liked' : '') + '" type="button" data-like="' + esc(w.id) + '">' + (mine && mine.like ? '♥ 已按讚' : '♡ 按讚') + '</button>' +
+                '</div>' +
+              '</div></article>';
+          }).join('');
+        }
+        $('wallHint').textContent = state.gasUrl
+          ? '資料來自 Google 試算表後台，全班看到的是同一面牆。'
+          : '資料來自 Google 試算表後台，全班看到的是同一面牆。';
+        wall.querySelectorAll('[data-read]').forEach(function(el){
+          el.addEventListener('click', function(){ openReader(el.getAttribute('data-read')); });
+        });
+        wall.querySelectorAll('[data-like]').forEach(function(el){
+          el.addEventListener('click', function(){ toggleLike(el.getAttribute('data-like')); });
+        });
+      }
+      ['fSearch','fClass','fTheme','fEp','fSort'].forEach(function(id){
+        $(id).addEventListener('input', renderWall);
+        $(id).addEventListener('change', renderWall);
+      });
+
+      /* ---------- interactions ---------- */
+      function requireIdentity(){
+        var id = identity();
+        if (!id.className || !id.seatNo || !id.name){
+          var rc = $('rClass').value.trim(), rs = $('rSeat').value.trim(), rn = $('rName').value.trim();
+          if (rc && rs && rn){ id = { className: rc, seatNo: rs, name: rn }; saveIdentity(id); return id; }
+          toast('先填你的班級、座號、姓名，才能按讚／評分／留言喔');
+          return null;
+        }
+        return id;
+      }
+      function upsertRating(workId, patch){
+        var id = requireIdentity(); if (!id) return false;
+        var k = keyOf(id.className, id.seatNo, id.name);
+        var found = null;
+        state.ratings.forEach(function(r){ if (r.workId === workId && keyOf(r.className, r.seatNo, r.name) === k) found = r; });
+        if (!found){
+          found = { workId: workId, className: id.className, seatNo: id.seatNo, name: id.name, like: false, stars: 0 };
+          state.ratings.push(found);
+        }
+        if (typeof patch.like !== 'undefined') found.like = patch.like;
+        if (typeof patch.stars !== 'undefined') found.stars = patch.stars;
+        gasPost({ action: 'rate', workId: workId, className: id.className, seatNo: id.seatNo, name: id.name,
+                  seatKey: k, like: found.like, stars: found.stars });
+        return true;
+      }
+      function toggleLike(workId){
+        // like from card: identity may only exist in reader inputs; open reader if unknown
+        var id = identity();
+        if (!id.className){
+          openReader(workId);
+          toast('在下方填好你的班級、座號、姓名，再按讚喔');
+          return;
+        }
+        var mine = myRating(workId);
+        if (upsertRating(workId, { like: !(mine && mine.like) })){
+          refreshAll();
+          if (state.readerWork && state.readerWork.id === workId) syncReaderInteract();
+          toast(mine && mine.like ? '已取消讚' : '送出一個讚 ♥');
+        }
+      }
+
+      /* ---------- reader ---------- */
+      function openReader(workId){
+        var w = null;
+        state.works.forEach(function(x){ if (x.id === workId) w = x; });
+        if (!w) return;
+        state.readerWork = w; state.readerPage = 0;
+        $('readerTitle').textContent = '第 ' + w.episode + ' 集：' + w.epTitle;
+        $('readerMeta').textContent = w.theme + ' ｜ ' + w.className + ' ' + w.seatNo + ' 號 ' + w.name + ' ｜ ' + w.format + ' ｜ 共 ' + w.pageCount + ' 頁' + (w.intro ? ' ｜ ' + w.intro : '');
+        var id = identity();
+        if (id.className){ $('rClass').value = id.className; $('rSeat').value = id.seatNo || ''; $('rName').value = id.name || ''; }
+        $('readerStatus').textContent = ''; $('commentText').value = '';
+        renderReaderPage(); syncReaderInteract(); renderComments();
+        $('readerOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeReader(){
+        $('readerOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+        state.readerWork = null;
+        refreshAll();
+      }
+      function renderReaderPage(){
+        var w = state.readerWork; if (!w) return;
+        var body = $('readerBody');
+        var pages = w.pages || [];
+        if (!pages.length){
+          body.innerHTML = '<p style="font-weight:700;color:var(--ink-soft);">這部作品沒有可顯示的頁面圖片。</p>';
+          return;
+        }
+        if (w.format === '橫式'){
+          var i = Math.min(state.readerPage, pages.length - 1);
+          body.innerHTML =
+            '<div class="reader-h"><img src="' + esc(pages[i]) + '" alt="第 ' + (i + 1) + ' 頁" /></div>' +
+            '<div class="reader-nav">' +
+              '<button class="btn" type="button" id="pgPrev" ' + (i === 0 ? 'disabled' : '') + '>← 上一頁</button>' +
+              '<span class="pg-ind num">' + (i + 1) + ' / ' + pages.length + '</span>' +
+              '<button class="btn" type="button" id="pgNext" ' + (i === pages.length - 1 ? 'disabled' : '') + '>下一頁 →</button>' +
+            '</div>';
+          $('pgPrev').addEventListener('click', function(){ state.readerPage = Math.max(0, state.readerPage - 1); renderReaderPage(); });
+          $('pgNext').addEventListener('click', function(){ state.readerPage = Math.min(pages.length - 1, state.readerPage + 1); renderReaderPage(); });
+        } else {
+          body.innerHTML = '<div class="reader-vertical">' + pages.map(function(p, idx){
+            return '<img src="' + esc(p) + '" alt="第 ' + (idx + 1) + ' 頁" loading="lazy" />';
+          }).join('') + '</div><p style="text-align:center;font-weight:800;color:var(--ink-soft);margin:.55rem 0 0;">直式漫畫：往下滑，慢慢讀完 ' + pages.length + ' 頁</p>';
+        }
+      }
+      function syncReaderInteract(){
+        var w = state.readerWork; if (!w) return;
+        var st = workStats(w.id);
+        var mine = myRating(w.id);
+        var lb = $('readerLike');
+        lb.textContent = mine && mine.like ? '♥ 已按讚（' + st.likes + '）' : '♡ 按讚（' + st.likes + '）';
+        lb.classList.toggle('liked', !!(mine && mine.like));
+        var rs = $('rateStars');
+        var myStars = mine ? mine.stars : 0;
+        rs.innerHTML = '';
+        for (var i = 1; i <= 5; i++){
+          (function(n){
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', n + ' 顆星');
+            if (n <= myStars) b.classList.add('on');
+            b.addEventListener('click', function(){
+              if (upsertRating(w.id, { stars: n })){
+                syncReaderInteract(); renderWall();
+                toast('你給了 ' + n + ' 顆星 ★');
+              }
+            });
+            rs.appendChild(b);
+          })(i);
+        }
+        $('rateSummary').textContent = st.starCount ? '平均 ' + st.avg.toFixed(1) + ' 顆星（' + st.starCount + ' 人評分）' : '還沒有人評分，來當第一個！';
+      }
+      function renderComments(){
+        var w = state.readerWork; if (!w) return;
+        var list = state.comments.filter(function(c){ return c.workId === w.id; });
+        $('commentList').innerHTML = list.length ? list.map(function(c){
+          return '<div class="comment"><div class="c-head">' + esc(c.className) + ' · ' + esc(c.seatNo) + ' 號 · ' + esc(c.name) + '</div><div class="c-body">' + esc(c.text) + '</div></div>';
+        }).join('') : '<p style="color:var(--ink-soft);font-weight:700;">還沒有評語，寫下第一句鼓勵吧！</p>';
+      }
+      $('readerLike').addEventListener('click', function(){
+        if (!state.readerWork) return;
+        var mine = myRating(state.readerWork.id);
+        if (upsertRating(state.readerWork.id, { like: !(mine && mine.like) })){
+          syncReaderInteract(); renderWall();
+        }
+      });
+      ['rClass','rSeat','rName'].forEach(function(id){
+        $(id).addEventListener('change', function(){
+          var rc = $('rClass').value.trim(), rs = $('rSeat').value.trim(), rn = $('rName').value.trim();
+          if (rc && rs && rn){ saveIdentity({ className: rc, seatNo: rs, name: rn }); syncReaderInteract(); }
+        });
+      });
+      $('submitComment').addEventListener('click', function(){
+        var w = state.readerWork; if (!w) return;
+        var rc = $('rClass').value.trim(), rs = $('rSeat').value.trim(), rn = $('rName').value.trim();
+        var text = $('commentText').value.trim();
+        var st = $('readerStatus');
+        if (!rc || !rs || !rn){ st.textContent = '請先填你的班級、座號、姓名（避免冒名留言）。'; st.className = 'status-line err'; return; }
+        if (!text){ st.textContent = '評語還沒寫喔。'; st.className = 'status-line err'; return; }
+        saveIdentity({ className: rc, seatNo: rs, name: rn });
+        var c = { workId: w.id, className: rc, seatNo: rs, name: rn, text: text, createdAt: new Date().toISOString() };
+        state.comments.push(c);
+        gasPost({ action: 'comment', workId: w.id, className: rc, seatNo: rs, name: rn, text: text });
+        $('commentText').value = '';
+        st.textContent = '評語送出！謝謝你的鼓勵。'; st.className = 'status-line ok';
+        renderComments(); renderWall(); renderGrades();
+      });
+
+      /* ---------- overlays ---------- */
+      document.querySelectorAll('[data-close]').forEach(function(el){
+        el.addEventListener('click', function(){
+          var id = el.getAttribute('data-close');
+          $(id).classList.remove('open');
+          document.body.style.overflow = '';
+          if (id === 'readerOverlay'){ state.readerWork = null; refreshAll(); }
+        });
+      });
+      document.querySelectorAll('.overlay').forEach(function(ov){
+        ov.addEventListener('click', function(e){
+          if (e.target === ov){ ov.classList.remove('open'); document.body.style.overflow = ''; if (ov.id === 'readerOverlay'){ state.readerWork = null; refreshAll(); } }
+        });
+      });
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape'){
+          document.querySelectorAll('.overlay.open').forEach(function(ov){ ov.classList.remove('open'); });
+          document.body.style.overflow = ''; state.readerWork = null; refreshAll();
+        }
+        if (state.readerWork && state.readerWork.format === '橫式' && $('readerOverlay').classList.contains('open')){
+          if (e.key === 'ArrowRight'){ state.readerPage = Math.min(state.readerWork.pages.length - 1, state.readerPage + 1); renderReaderPage(); }
+          if (e.key === 'ArrowLeft'){ state.readerPage = Math.max(0, state.readerPage - 1); renderReaderPage(); }
+        }
+      });
+
+      /* ---------- upload ---------- */
+      function openUpload(){
+        var id = identity();
+        if (id.className && !$('uName').value){
+          $('uClass').value = id.className; $('uSeat').value = id.seatNo || ''; $('uName').value = id.name || '';
+        }
+        $('uploadOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      $('openUpload').addEventListener('click', openUpload);
+      $('emptyUpload').addEventListener('click', openUpload);
+      $('dropZone').addEventListener('click', function(){ $('uFiles').click(); });
+      $('dropZone').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('uFiles').click(); } });
+      $('dropZone').addEventListener('dragover', function(e){ e.preventDefault(); });
+      $('dropZone').addEventListener('drop', function(e){
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+      });
+      $('uFiles').addEventListener('change', function(){ addFiles($('uFiles').files); $('uFiles').value = ''; });
+
+      function addFiles(fileList){
+        var files = Array.prototype.slice.call(fileList).filter(function(f){ return f.type.indexOf('image/') === 0; });
+        if (!files.length){ toast('請選取圖片檔（JPG / PNG）'); return; }
+        var pending = files.length;
+        files.forEach(function(f){
+          var reader = new FileReader();
+          reader.onload = function(){
+            state.uploadPages.push({ url: String(reader.result), file: f });
+            pending--;
+            if (pending === 0) renderThumbs();
+          };
+          reader.onerror = function(){ pending--; if (pending === 0) renderThumbs(); };
+          reader.readAsDataURL(f);
+        });
+      }
+      function renderThumbs(){
+        var box = $('thumbs');
+        box.innerHTML = state.uploadPages.map(function(p, i){
+          return '<div class="thumb"><img src="' + p.url + '" alt="第 ' + (i + 1) + ' 頁預覽" /><span class="pg">' + (i + 1) + '</span>' +
+            '<div class="tbtns">' +
+            '<button type="button" data-mv="-1" data-i="' + i + '" aria-label="往前移">←</button>' +
+            '<button type="button" data-mv="1" data-i="' + i + '" aria-label="往後移">→</button>' +
+            '<button type="button" data-del="' + i + '" aria-label="刪除這一頁">✕</button>' +
+            '</div></div>';
+        }).join('');
+        box.querySelectorAll('[data-mv]').forEach(function(b){
+          b.addEventListener('click', function(){
+            var i = Number(b.getAttribute('data-i')), d = Number(b.getAttribute('data-mv'));
+            var j = i + d;
+            if (j < 0 || j >= state.uploadPages.length) return;
+            var tmp = state.uploadPages[i]; state.uploadPages[i] = state.uploadPages[j]; state.uploadPages[j] = tmp;
+            renderThumbs();
+          });
+        });
+        box.querySelectorAll('[data-del]').forEach(function(b){
+          b.addEventListener('click', function(){
+            state.uploadPages.splice(Number(b.getAttribute('data-del')), 1);
+            renderThumbs();
+          });
+        });
+        var n = state.uploadPages.length;
+        var note = $('pageNote');
+        if (n === 0){ note.textContent = '尚未選取頁面（每集標準 9～12 頁）'; note.className = 'page-note'; }
+        else if (n >= 9 && n <= 12){ note.textContent = '共 ' + n + ' 頁，符合每集 9～12 頁的標準 ✔'; note.className = 'page-note ok'; }
+        else if (n < 9){ note.textContent = '共 ' + n + ' 頁，還差 ' + (9 - n) + ' 頁才滿 9 頁（不足會扣完成度分數）'; note.className = 'page-note warn'; }
+        else { note.textContent = '共 ' + n + ' 頁，超過 12 頁了（標準是 9～12 頁）'; note.className = 'page-note warn'; }
+      }
+
+      function fileToBase64(file){
+        return new Promise(function(resolve, reject){
+          var r = new FileReader();
+          r.onload = function(){
+            var s = String(r.result);
+            resolve(s.substring(s.indexOf(',') + 1));
+          };
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+      }
+
+      $('uploadForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        var className = $('uClass').value.trim(), seatNo = $('uSeat').value.trim(), name = $('uName').value.trim();
+        var theme = $('uTheme').value.trim(), episode = Number($('uEp').value), epTitle = $('uEpTitle').value.trim();
+        var format = document.querySelector('input[name="uFormat"]:checked').value;
+        var intro = $('uIntro').value.trim();
+        var st = $('uploadStatus');
+        if (!className || !seatNo || !name || !theme || !epTitle){ st.textContent = '班級、座號、姓名、主題、集標題都要填喔。'; st.className = 'status-line err'; return; }
+        if (!state.uploadPages.length){ st.textContent = '還沒有選取漫畫頁面圖片。'; st.className = 'status-line err'; return; }
+        saveIdentity({ className: className, seatNo: seatNo, name: name });
+        var btn = $('submitUpload');
+        btn.disabled = true;
+
+        var work = {
+          id: 'w' + Date.now(), className: className, seatNo: seatNo, name: name, theme: theme,
+          episode: episode, epTitle: epTitle, format: format, intro: intro,
+          pageCount: state.uploadPages.length,
+          pages: state.uploadPages.map(function(p){ return p.url; }),
+          createdAt: new Date().toISOString()
+        };
+
+        if (!state.gasUrl){
+          state.works.unshift(work);
+          finishUpload('試用模式：作品已貼上這台裝置的作品牆（重新整理後會消失）。老師連上 GAS 後就能全班共享。');
+          return;
+        }
+        st.textContent = '上傳中…正在把 ' + work.pageCount + ' 頁圖片存進 Google 雲端硬碟，請稍等。'; st.className = 'status-line';
+        Promise.all(state.uploadPages.map(function(p, i){
+          return fileToBase64(p.file).then(function(b64){
+            return { name: p.file.name || ('page' + (i + 1) + '.jpg'), mimeType: p.file.type || 'image/jpeg', data: b64 };
+          });
+        })).then(function(pagesPayload){
+          return gasPost({ action: 'upload', className: className, seatNo: seatNo, name: name, theme: theme,
+            episode: episode, epTitle: epTitle, format: format, intro: intro, pages: pagesPayload });
+        }).then(function(ok){
+          if (!ok) throw new Error('post failed');
+          st.textContent = '已送出！正在重新載入作品牆…';
+          return loadFromGas();
+        }).then(function(){
+          finishUpload('上傳完成！你的作品已經貼上作品牆了。');
+        }).catch(function(){
+          btn.disabled = false;
+          st.textContent = '上傳失敗：請確認 GAS 網址正確、部署存取權是「任何人」，再試一次。'; st.className = 'status-line err';
+        });
+
+        function finishUpload(msg){
+          btn.disabled = false;
+          st.textContent = ''; st.className = 'status-line';
+          state.uploadPages = []; renderThumbs();
+          $('uploadForm').reset();
+          $('uploadOverlay').classList.remove('open');
+          document.body.style.overflow = '';
+          showView('wallView');
+          refreshAll();
+          toast(msg);
+        }
+      });
+
+      /* ---------- grades ---------- */
+      function computeGrades(){
+        var students = {};
+        state.works.forEach(function(w){
+          var k = studentKey(w);
+          if (!students[k]) students[k] = { className: w.className, seatNo: w.seatNo, name: w.name, eps: {}, starSum: 0, starCount: 0, likes: 0, commentsGiven: 0 };
+          var s = students[k];
+          var cur = s.eps[w.episode];
+          if (!cur || w.pageCount > cur) s.eps[w.episode] = w.pageCount;
+        });
+        state.ratings.forEach(function(r){
+          // credit stars/likes to the work's author
+          var author = null;
+          state.works.forEach(function(w){ if (w.id === r.workId) author = studentKey(w); });
+          if (!author || !students[author]) return;
+          if (r.like) students[author].likes++;
+          if (r.stars > 0){ students[author].starSum += r.stars; students[author].starCount++; }
+        });
+        state.comments.forEach(function(c){
+          var k = keyOf(c.className, c.seatNo, c.name);
+          if (students[k]) students[k].commentsGiven++;
+        });
+        return Object.keys(students).map(function(k){
+          var s = students[k];
+          var completion = 0;
+          [1, 2, 3].forEach(function(ep){
+            var p = s.eps[ep];
+            if (typeof p === 'number') completion += (p >= 9 ? 20 : Math.max(0, 20 - (9 - p)));
+          });
+          var starScore = s.starCount ? Math.round((s.starSum / s.starCount) * 5 * 10) / 10 : 0;
+          var likeScore = Math.min(10, s.likes * 0.5);
+          var partScore = s.commentsGiven > 0 ? 5 : 0;
+          var p4 = s.eps[4];
+          var bonus = (typeof p4 === 'number' && p4 >= 9) ? 10 : 0;
+          var total = Math.min(100, completion + starScore + likeScore + partScore + bonus);
+          return { className: s.className, seatNo: s.seatNo, name: s.name, eps: s.eps,
+            completion: completion, starScore: starScore, likeScore: likeScore, partScore: partScore,
+            bonus: bonus, total: Math.round(total * 10) / 10 };
+        }).sort(function(a, b){
+          if (a.className !== b.className) return a.className.localeCompare(b.className, 'zh-Hant');
+          return Number(a.seatNo) - Number(b.seatNo);
+        });
+      }
+      function epDots(eps){
+        var html = '<span class="ep-dots">';
+        [1, 2, 3, 4].forEach(function(ep){
+          var p = eps[ep];
+          var cls = 'ep-dot';
+          if (typeof p === 'number'){
+            if (ep === 4) cls += p >= 9 ? ' bonus' : ' part';
+            else cls += p >= 9 ? ' done' : ' part';
+          }
+          html += '<span class="' + cls + '" title="第 ' + ep + ' 集' + (typeof p === 'number' ? '：' + p + ' 頁' : '：未上傳') + '">' + ep + '</span>';
+        });
+        return html + '</span>';
+      }
+      function renderGrades(){
+        var rows = computeGrades();
+        $('gradeEmpty').style.display = rows.length ? 'none' : 'block';
+        $('gradeBody').innerHTML = rows.map(function(g){
+          return '<tr><td>' + esc(g.className) + '</td><td class="num">' + esc(g.seatNo) + '</td><td class="name">' + esc(g.name) + '</td>' +
+            '<td>' + epDots(g.eps) + '</td>' +
+            '<td class="num">' + g.completion + '</td><td class="num">' + g.starScore + '</td><td class="num">' + g.likeScore + '</td>' +
+            '<td class="num">' + g.partScore + '</td><td class="num">' + (g.bonus ? '+' + g.bonus : '0') + '</td>' +
+            '<td class="total num">' + g.total + '</td></tr>';
+        }).join('');
+      }
+      $('exportCsv').addEventListener('click', function(){
+        var rows = computeGrades();
+        if (!rows.length){ toast('目前還沒有成績資料'); return; }
+        var lines = [['班級','座號','姓名','第1集頁數','第2集頁數','第3集頁數','第4集頁數','完成度(60)','星評(25)','人氣讚(10)','互評參與(5)','第4集加分','總分(100)']];
+        rows.forEach(function(g){
+          lines.push([g.className, g.seatNo, g.name, g.eps[1] || 0, g.eps[2] || 0, g.eps[3] || 0, g.eps[4] || 0,
+            g.completion, g.starScore, g.likeScore, g.partScore, g.bonus, g.total]);
+        });
+        var csv = '﻿' + lines.map(function(r){
+          return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '漫畫作品牆成績.csv';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        toast('成績 CSV 已下載');
+      });
+
+      /* ---------- teacher / GAS ---------- */
+      function reportGasStatus(ok){
+        var st = $('gasStatus');
+        if (!st) return;
+        if (ok){ st.textContent = '已連接 Google 後台，作品牆會自動同步最新資料。'; st.className = 'status-line ok'; }
+        else { st.textContent = '目前連不上 Google 後台，請稍後重新整理頁面再試一次。'; st.className = 'status-line err'; }
+      }
+
+      /* ---------- init ---------- */
+      renderThumbs();
+      updateGasPill();
+      $('wallHint').textContent = '正在從 Google 後台載入作品…';
+      loadFromGas().then(function(ok){ refreshAll(); reportGasStatus(ok); });
+    })();
+    </script>
+  </body>
+</html>
