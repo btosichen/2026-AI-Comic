@@ -272,22 +272,6 @@
       .id-row{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:.55rem; margin:.6rem 0; }
       .id-row input{ border:2px solid var(--ink); border-radius:10px; padding:.45rem .6rem; width:100%; }
 
-      details.gas-details{ margin-top:1rem; border:2px solid var(--ink); border-radius:14px; overflow:hidden; }
-      details.gas-details summary{
-        background:var(--yellow-soft); font-weight:900; padding:.6rem .9rem; cursor:pointer; display:flex; align-items:center;
-      }
-      details.gas-details pre{
-        margin:0; background:#221f3d; color:#e8e4ff; padding:1rem; overflow-x:auto; font-size:.78rem; line-height:1.55;
-        max-height:480px; overflow-y:auto;
-      }
-      .steps{ counter-reset:st; padding-left:0; list-style:none; }
-      .steps li{ counter-increment:st; margin:.45rem 0; padding-left:2.2rem; position:relative; }
-      .steps li::before{
-        content:counter(st); position:absolute; left:0; top:.05rem; width:1.55rem; height:1.55rem;
-        background:var(--pink); color:#fff; border:2px solid var(--ink); border-radius:50%;
-        display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.85rem;
-      }
-      code.inline{ background:var(--purple-soft); border-radius:6px; padding:.05rem .4rem; font-size:.85em; font-weight:700; }
       .toast{
         position:fixed; left:50%; bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
         transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; font-weight:800;
@@ -420,210 +404,10 @@
           <p class="status-line" id="gasStatus">正在連接 Google 後台…</p>
           <h3>資料在哪裡</h3>
           <p>作品圖片存放在 Google 雲端硬碟資料夾；作品、評價（按讚與星星）與留言紀錄都寫進 Google 試算表。想查看全班紀錄、或刪除不當留言時，直接打開試算表處理即可。</p>
-          <h3>更新 GAS 後台程式（新版，修上傳）</h3>
-          <p>網頁端已改用 Apps Script 接受的表單格式送出資料，後台也要換成下方的新版程式碼才收得到。換好後照步驟重新部署（網址不會變），上傳、按讚／星星、留言就會恢復正常。</p>
-          <ol class="steps">
-            <li>打開試算表，點「擴充功能 → Apps Script」，把編輯器裡的舊程式碼<b>全選刪掉</b>，貼上下方新版完整程式碼（可直接按下方按鈕複製）。</li>
-            <li>把程式碼最上方 <code class="inline">FOLDER_ID</code> 引號裡的文字，換成你原本那個收作品圖片的雲端硬碟資料夾 ID，然後存檔。</li>
-            <li>點「部署 → 管理部署」→ 選目前的部署、按鉛筆圖示編輯 →「版本」改選「<b>新版本</b>」→ 按「部署」。（只按儲存不會生效；部署後網址不變，不用再更換網頁。）</li>
-            <li>回到本頁重新整理，先自己上傳一部測試作品：作品牆有出現、試算表「作品」表多一列，就代表成功了。</li>
-          </ol>
-          <p style="margin-top:.8rem;"><button class="btn yellow" id="copyGas" type="button">複製新版 GAS 程式碼</button></p>
-          <details class="gas-details">
-            <summary>新版完整 GAS 程式碼（點開查看）</summary>
-            <pre id="gasCode">// ============================================================
-// AI 漫畫作品牆 — Google Apps Script 後台（新版）
-// 功能：上傳作品（圖片存雲端硬碟）、讀取作品牆、按讚／星星、留言
-// 本版重點：讀取網頁用「表單格式」送來的資料（payload 欄位），
-// 解決舊版 JSON 直送被 Apps Script 回 400、上傳假成功的問題。
-// ============================================================
-
-// ↓↓↓ 把下面引號裡的文字，換成你的 Google 雲端硬碟資料夾 ID ↓↓↓
-var FOLDER_ID = '在這裡貼上資料夾ID';
-
-var SHEET_WORKS = '作品';
-var SHEET_RATINGS = '評價';
-var SHEET_COMMENTS = '留言';
-
-var WORK_HEADERS = ['繳交時間', '作品ID', '班級', '座號', '姓名', '漫畫主題', '集數', '集標題', '形式', '作品簡介', '頁數', '頁面連結'];
-var RATING_HEADERS = ['時間', '作品ID', '班級', '座號', '姓名', '按讚', '星星'];
-var COMMENT_HEADERS = ['時間', '作品ID', '班級', '座號', '姓名', '評語內容'];
-
-function getSheet_(name, headers) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
-  } else if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
-  }
-  return sh;
-}
-
-function jsonOut_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-// ---------- 讀取：作品牆開啟時會來要全部資料 ----------
-function doGet(e) {
-  try {
-    return jsonOut_({ ok: true, works: readWorks_(), ratings: readRatings_(), comments: readComments_() });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err), works: [], ratings: [], comments: [] });
-  }
-}
-
-function readWorks_() {
-  var sh = getSheet_(SHEET_WORKS, WORK_HEADERS);
-  var last = sh.getLastRow();
-  if (last &lt; 2) return [];
-  var rows = sh.getRange(2, 1, last - 1, WORK_HEADERS.length).getValues();
-  var out = [];
-  for (var i = 0; i &lt; rows.length; i++) {
-    var r = rows[i];
-    if (!r[1]) continue;
-    var links = String(r[11] || '').split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
-    out.push({
-      id: String(r[1]),
-      className: String(r[2]),
-      seatNo: String(r[3]),
-      name: String(r[4]),
-      theme: String(r[5]),
-      episode: Number(r[6]) || 1,
-      epTitle: String(r[7]),
-      format: String(r[8]),
-      intro: String(r[9]),
-      pageCount: Number(r[10]) || links.length,
-      pages: links,
-      createdAt: (r[0] instanceof Date) ? r[0].toISOString() : String(r[0])
-    });
-  }
-  return out;
-}
-
-function readRatings_() {
-  var sh = getSheet_(SHEET_RATINGS, RATING_HEADERS);
-  var last = sh.getLastRow();
-  if (last &lt; 2) return [];
-  var rows = sh.getRange(2, 1, last - 1, RATING_HEADERS.length).getValues();
-  var out = [];
-  for (var i = 0; i &lt; rows.length; i++) {
-    var r = rows[i];
-    if (!r[1]) continue;
-    out.push({
-      workId: String(r[1]),
-      className: String(r[2]),
-      seatNo: String(r[3]),
-      name: String(r[4]),
-      like: (r[5] === true || String(r[5]).toLowerCase() === 'true'),
-      stars: Number(r[6]) || 0
-    });
-  }
-  return out;
-}
-
-function readComments_() {
-  var sh = getSheet_(SHEET_COMMENTS, COMMENT_HEADERS);
-  var last = sh.getLastRow();
-  if (last &lt; 2) return [];
-  var rows = sh.getRange(2, 1, last - 1, COMMENT_HEADERS.length).getValues();
-  var out = [];
-  for (var i = 0; i &lt; rows.length; i++) {
-    var r = rows[i];
-    if (!r[1]) continue;
-    out.push({
-      workId: String(r[1]),
-      className: String(r[2]),
-      seatNo: String(r[3]),
-      name: String(r[4]),
-      text: String(r[5]),
-      createdAt: (r[0] instanceof Date) ? r[0].toISOString() : String(r[0])
-    });
-  }
-  return out;
-}
-
-// ---------- 寫入：上傳、評價、留言都從這裡進來 ----------
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(30000);
-    var data = parsePayload_(e);
-    if (!data || !data.action) return jsonOut_({ ok: false, error: '沒有收到資料，請確認網頁是新版' });
-    if (data.action === 'upload') return jsonOut_(handleUpload_(data));
-    if (data.action === 'rate') return jsonOut_(handleRate_(data));
-    if (data.action === 'comment') return jsonOut_(handleComment_(data));
-    return jsonOut_({ ok: false, error: '未知的 action: ' + data.action });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  } finally {
-    try { lock.releaseLock(); } catch (ignore) {}
-  }
-}
-
-function parsePayload_(e) {
-  // 新版網頁：表單格式，JSON 字串放在 payload 欄位
-  if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.payload) return JSON.parse(e.parameter.payload);
-  // 相容舊格式：直接送 JSON 內文
-  if (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) return JSON.parse(e.postData.contents);
-  return null;
-}
-
-function handleUpload_(data) {
-  if (!FOLDER_ID || FOLDER_ID.indexOf('貼上') &gt; -1) {
-    throw new Error('尚未設定 FOLDER_ID：請把程式碼最上方的 FOLDER_ID 換成雲端硬碟資料夾 ID');
-  }
-  var folder = DriveApp.getFolderById(FOLDER_ID);
-  var stamp = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMdd-HHmmss');
-  var base = data.className + '_' + data.seatNo + '號_' + data.name + '_' + data.theme + '_第' + data.episode + '集_' + stamp;
-  var pages = data.pages || [];
-  var urls = [];
-  for (var i = 0; i &lt; pages.length; i++) {
-    var p = pages[i];
-    var ext = (p.mimeType &amp;&amp; p.mimeType.indexOf('png') &gt; -1) ? '.png' : '.jpg';
-    var blob = Utilities.newBlob(Utilities.base64Decode(p.data), p.mimeType || 'image/jpeg', base + '_p' + (i + 1) + ext);
-    var file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    urls.push('https://drive.google.com/thumbnail?id=' + file.getId() + '&amp;sz=w1600');
-  }
-  var workId = 'w' + new Date().getTime();
-  getSheet_(SHEET_WORKS, WORK_HEADERS).appendRow([
-    new Date(), workId,
-    data.className || '', data.seatNo || '', data.name || '',
-    data.theme || '', Number(data.episode) || 1, data.epTitle || '',
-    data.format || '直式', data.intro || '', urls.length, urls.join(',')
-  ]);
-  return { ok: true, workId: workId, pageCount: urls.length };
-}
-
-function handleRate_(data) {
-  var sh = getSheet_(SHEET_RATINGS, RATING_HEADERS);
-  var key = String(data.workId) + '|' + String(data.className) + '|' + String(data.seatNo) + '|' + String(data.name);
-  var last = sh.getLastRow();
-  if (last &gt;= 2) {
-    var rows = sh.getRange(2, 1, last - 1, RATING_HEADERS.length).getValues();
-    for (var i = 0; i &lt; rows.length; i++) {
-      var r = rows[i];
-      var rk = String(r[1]) + '|' + String(r[2]) + '|' + String(r[3]) + '|' + String(r[4]);
-      if (rk === key) {
-        sh.getRange(i + 2, 6).setValue(data.like === true);
-        sh.getRange(i + 2, 7).setValue(Number(data.stars) || 0);
-        return { ok: true, updated: true };
-      }
-    }
-  }
-  sh.appendRow([new Date(), data.workId, data.className || '', data.seatNo || '', data.name || '', data.like === true, Number(data.stars) || 0]);
-  return { ok: true, updated: false };
-}
-
-function handleComment_(data) {
-  getSheet_(SHEET_COMMENTS, COMMENT_HEADERS).appendRow([
-    new Date(), data.workId, data.className || '', data.seatNo || '', data.name || '', data.text || ''
-  ]);
-  return { ok: true };
-}</pre>
-          </details>
+          <h3>檢查後台</h3>
+          <p>按下按鈕，會確認後台版本、試算表和雲端硬碟資料夾是否都能使用，並直接說明哪裡需要處理。</p>
+          <p><button class="btn yellow" id="checkGas" type="button">檢查後台</button></p>
+          <p class="status-line" id="checkResult" style="white-space:pre-line;"></p>
         </div>
       </section>
     </main>
@@ -687,7 +471,7 @@ function handleComment_(data) {
               <label>漫畫頁面圖片 <span class="req">*</span></label>
               <div class="drop" id="dropZone" role="button" tabindex="0">
                 點這裡選取圖片，或把圖片拖進來
-                <small>可一次選多張 JPG / PNG；第一張就是封面。選錯順序可以用縮圖下的 ← → 調整。</small>
+                <small>可一次選多張 JPG / PNG，會依檔名排序；第一張就是封面。選錯順序可以用縮圖下的 ← → 調整。</small>
               </div>
               <input type="file" id="uFiles" accept="image/*" multiple hidden />
               <div class="thumbs" id="thumbs"></div>
@@ -750,10 +534,12 @@ function handleComment_(data) {
 
       var state = {
         gasUrl: '',
+        backendVersion: null, // null = 還沒連上
+        loadError: '',
         works: [],      // {id,className,seatNo,name,theme,episode,epTitle,format,intro,pageCount,pages:[url],createdAt}
         ratings: [],    // {workId,className,seatNo,name,like,stars}
         comments: [],   // {workId,className,seatNo,name,text,createdAt}
-        uploadPages: [],// {url(dataURL or objectURL), file}
+        uploadPages: [],// {url(objectURL), file}
         readerWork: null,
         readerPage: 0
       };
@@ -776,7 +562,8 @@ function handleComment_(data) {
       function saveIdentity(id){
         try { localStorage.setItem(ID_KEY, JSON.stringify(id)); } catch(e){}
       }
-      function keyOf(c, s, n){ return String(c||'').trim() + '|' + String(s||'').trim() + '|' + String(n||'').trim(); }
+      function normSeat(s){ return String(s == null ? '' : s).trim().replace(/號$/, '').trim().replace(/^0+(?=\d)/, ''); }
+      function keyOf(c, s, n){ return String(c||'').trim() + '|' + normSeat(s) + '|' + String(n||'').trim(); }
       function studentKey(w){ return keyOf(w.className, w.seatNo, w.name); }
       function workStats(workId){
         var likes = 0, starSum = 0, starCount = 0;
@@ -806,38 +593,56 @@ function handleComment_(data) {
       }
 
       /* ---------- GAS sync ---------- */
+      var BACKEND_VERSION = 3;
+      var OLD_BACKEND_MSG = 'Google 後台還是舊版程式，請老師在 Apps Script 貼上新版程式，並部署「新版本」。';
+      var pendingWrites = 0;
+
+      function gasError(msg, retry){ var e = new Error(msg); e.retry = !!retry; return e; }
+      function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+      // 讀取後台真正的回覆；失敗時一定會丟出看得懂的錯誤
+      function gasFetch(url, options){
+        return fetch(url, options).catch(function(){
+          throw gasError('連不上 Google 後台。請檢查網路；如果全班都這樣，請老師確認部署的存取權是「任何人」。', true);
+        }).then(function(r){ return r.text(); }).then(function(text){
+          var data;
+          try { data = JSON.parse(text); }
+          catch(e){ throw gasError('Google 後台沒有正常回應。請老師到「老師設定」按「檢查後台」。', true); }
+          if (!data || data.ok === false) throw gasError((data && data.error) || '後台發生未知錯誤', data && data.retry);
+          return data;
+        });
+      }
+      // text/plain 不會觸發瀏覽器的 CORS 預檢，才讀得到 Apps Script 的回覆
       function gasPost(payload){
-        if (!state.gasUrl) return Promise.resolve(false);
-        return fetch(state.gasUrl, {
-          method: 'POST', mode: 'no-cors',
+        pendingWrites++;
+        return gasFetch(state.gasUrl, {
+          method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
-        }).then(function(){ return true; }).catch(function(){ return false; });
+        }).finally(function(){ pendingWrites--; });
       }
-      function gasPostForm(payload){
-        if (!state.gasUrl) return Promise.resolve(false);
-        var params = new URLSearchParams();
-        params.set('payload', JSON.stringify(payload));
-        return fetch(state.gasUrl, {
-          method: 'POST', mode: 'no-cors',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-          body: params.toString()
-        }).then(function(){ return true; }).catch(function(){ return false; });
+      // 只用在重送也不會重複記錄的動作
+      function gasPostRetry(payload, tries){
+        return gasPost(payload).catch(function(err){
+          if (!err.retry || tries <= 1) throw err;
+          return wait(1500 + Math.random() * 2500).then(function(){ return gasPostRetry(payload, tries - 1); });
+        });
       }
       function loadFromGas(){
-        if (!state.gasUrl) return Promise.resolve(false);
-        return fetch(state.gasUrl, { method: 'GET' })
-          .then(function(r){ return r.json(); })
-          .then(function(data){
-            if (data && Array.isArray(data.works)){
-              state.works = data.works;
-              state.ratings = Array.isArray(data.ratings) ? data.ratings : [];
-              state.comments = Array.isArray(data.comments) ? data.comments : [];
-              return true;
-            }
-            return false;
-          })
-          .catch(function(){ return false; });
+        return gasFetch(state.gasUrl, { cache: 'no-store' }).then(function(data){
+          // 讀取期間若有人按讚或留言，這份資料已過時，下次再更新
+          if (pendingWrites === 0){
+            state.works = data.works || [];
+            state.ratings = data.ratings || [];
+            state.comments = data.comments || [];
+          }
+          state.backendVersion = data.version || 0;
+          state.loadError = '';
+          return true;
+        }).catch(function(err){
+          state.loadError = err.message;
+          return false;
+        });
       }
       function refreshAll(){
         renderWall(); renderGrades(); updateGasPill();
@@ -863,12 +668,9 @@ function handleComment_(data) {
 
       /* ---------- wall ---------- */
       function updateGasPill(){
-        var pill = $('gasPill');
-        if (state.gasUrl){
-          pill.classList.add('on'); $('gasPillText').textContent = '已連接 Google 後台';
-        } else {
-          pill.classList.remove('on'); $('gasPillText').textContent = '試用模式（未連接後台）';
-        }
+        var on = state.backendVersion !== null && !state.loadError;
+        $('gasPill').classList.toggle('on', on);
+        $('gasPillText').textContent = on ? '已連接 Google 後台' : (state.loadError ? '連不上後台' : '連接中…');
       }
       function fillFilterOptions(){
         var classes = {}, themes = {};
@@ -929,7 +731,7 @@ function handleComment_(data) {
             var st = workStats(w.id);
             var mine = myRating(w.id);
             var cover = w.pages && w.pages.length
-              ? '<img src="' + esc(w.pages[0]) + '" alt="' + esc(w.epTitle) + ' 封面" loading="lazy" />'
+              ? '<img src="' + esc(w.pages[0].replace('sz=w1600', 'sz=w800')) + '" referrerpolicy="no-referrer" alt="' + esc(w.epTitle) + ' 封面" loading="lazy" />'
               : '<span aria-hidden="true">🖼️</span>';
             return '<article class="work-card">' +
               '<div class="work-cover' + (w.pages && w.pages.length ? '' : ' noimg') + '" data-read="' + esc(w.id) + '">' + cover +
@@ -953,9 +755,7 @@ function handleComment_(data) {
               '</div></article>';
           }).join('');
         }
-        $('wallHint').textContent = state.gasUrl
-          ? '資料來自 Google 試算表後台，全班看到的是同一面牆。'
-          : '資料來自 Google 試算表後台，全班看到的是同一面牆。';
+        $('wallHint').textContent = state.loadError || '全班看到的是同一面牆，每分鐘自動更新。';
         wall.querySelectorAll('[data-read]').forEach(function(el){
           el.addEventListener('click', function(){ openReader(el.getAttribute('data-read')); });
         });
@@ -968,17 +768,28 @@ function handleComment_(data) {
         $(id).addEventListener('change', renderWall);
       });
 
+      // Drive 縮圖偶爾會暫時讀不到，改用另一個 Google 圖片網址再試一次
+      document.addEventListener('error', function(e){
+        var img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.dataset.fallback) return;
+        var m = /drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=(w\d+)/.exec(img.src);
+        if (!m) return;
+        img.dataset.fallback = '1';
+        img.src = 'https://lh3.googleusercontent.com/d/' + m[1] + '=' + m[2];
+      }, true);
+
       /* ---------- interactions ---------- */
       function requireIdentity(){
         var id = identity();
         if (!id.className || !id.seatNo || !id.name){
-          var rc = $('rClass').value.trim(), rs = $('rSeat').value.trim(), rn = $('rName').value.trim();
+          var rc = $('rClass').value.trim(), rs = normSeat($('rSeat').value), rn = $('rName').value.trim();
           if (rc && rs && rn){ id = { className: rc, seatNo: rs, name: rn }; saveIdentity(id); return id; }
           toast('先填你的班級、座號、姓名，才能按讚／評分／留言喔');
           return null;
         }
         return id;
       }
+      var rateQueue = Promise.resolve();
       function upsertRating(workId, patch){
         var id = requireIdentity(); if (!id) return false;
         var k = keyOf(id.className, id.seatNo, id.name);
@@ -990,8 +801,13 @@ function handleComment_(data) {
         }
         if (typeof patch.like !== 'undefined') found.like = patch.like;
         if (typeof patch.stars !== 'undefined') found.stars = patch.stars;
-        gasPostForm({ action: 'rate', workId: workId, className: id.className, seatNo: id.seatNo, name: id.name,
-                  seatKey: k, like: found.like, stars: found.stars });
+        var payload = { action: 'rate', workId: workId, className: id.className, seatNo: id.seatNo, name: id.name,
+                        like: found.like, stars: found.stars };
+        // 依序送出，連點時最後一次才會是最終結果
+        rateQueue = rateQueue.then(function(){ return gasPostRetry(payload, 3); }).catch(function(err){
+          toast('評分沒有存成功：' + err.message);
+          return loadFromGas().then(function(){ refreshAll(); syncReaderInteract(); });
+        });
         return true;
       }
       function toggleLike(workId){
@@ -1042,7 +858,7 @@ function handleComment_(data) {
         if (w.format === '橫式'){
           var i = Math.min(state.readerPage, pages.length - 1);
           body.innerHTML =
-            '<div class="reader-h"><img src="' + esc(pages[i]) + '" alt="第 ' + (i + 1) + ' 頁" /></div>' +
+            '<div class="reader-h"><img src="' + esc(pages[i]) + '" referrerpolicy="no-referrer" alt="第 ' + (i + 1) + ' 頁" /></div>' +
             '<div class="reader-nav">' +
               '<button class="btn" type="button" id="pgPrev" ' + (i === 0 ? 'disabled' : '') + '>← 上一頁</button>' +
               '<span class="pg-ind num">' + (i + 1) + ' / ' + pages.length + '</span>' +
@@ -1052,7 +868,7 @@ function handleComment_(data) {
           $('pgNext').addEventListener('click', function(){ state.readerPage = Math.min(pages.length - 1, state.readerPage + 1); renderReaderPage(); });
         } else {
           body.innerHTML = '<div class="reader-vertical">' + pages.map(function(p, idx){
-            return '<img src="' + esc(p) + '" alt="第 ' + (idx + 1) + ' 頁" loading="lazy" />';
+            return '<img src="' + esc(p) + '" referrerpolicy="no-referrer" alt="第 ' + (idx + 1) + ' 頁" loading="lazy" />';
           }).join('') + '</div><p style="text-align:center;font-weight:800;color:var(--ink-soft);margin:.55rem 0 0;">直式漫畫：往下滑，慢慢讀完 ' + pages.length + ' 頁</p>';
         }
       }
@@ -1098,24 +914,32 @@ function handleComment_(data) {
       });
       ['rClass','rSeat','rName'].forEach(function(id){
         $(id).addEventListener('change', function(){
-          var rc = $('rClass').value.trim(), rs = $('rSeat').value.trim(), rn = $('rName').value.trim();
+          var rc = $('rClass').value.trim(), rs = normSeat($('rSeat').value), rn = $('rName').value.trim();
           if (rc && rs && rn){ saveIdentity({ className: rc, seatNo: rs, name: rn }); syncReaderInteract(); }
         });
       });
       $('submitComment').addEventListener('click', function(){
         var w = state.readerWork; if (!w) return;
-        var rc = $('rClass').value.trim(), rs = $('rSeat').value.trim(), rn = $('rName').value.trim();
+        var rc = $('rClass').value.trim(), rs = normSeat($('rSeat').value), rn = $('rName').value.trim();
         var text = $('commentText').value.trim();
         var st = $('readerStatus');
         if (!rc || !rs || !rn){ st.textContent = '請先填你的班級、座號、姓名（避免冒名留言）。'; st.className = 'status-line err'; return; }
         if (!text){ st.textContent = '評語還沒寫喔。'; st.className = 'status-line err'; return; }
         saveIdentity({ className: rc, seatNo: rs, name: rn });
         var c = { workId: w.id, className: rc, seatNo: rs, name: rn, text: text, createdAt: new Date().toISOString() };
-        state.comments.push(c);
-        gasPostForm({ action: 'comment', workId: w.id, className: rc, seatNo: rs, name: rn, text: text });
-        $('commentText').value = '';
-        st.textContent = '評語送出！謝謝你的鼓勵。'; st.className = 'status-line ok';
-        renderComments(); renderWall(); renderGrades();
+        var btn = $('submitComment');
+        btn.disabled = true;
+        st.textContent = '評語送出中…'; st.className = 'status-line';
+        gasPost({ action: 'comment', workId: w.id, className: rc, seatNo: rs, name: rn, text: text }).then(function(){
+          state.comments.push(c);
+          if (state.readerWork === w){
+            $('commentText').value = '';
+            st.textContent = '評語送出！謝謝你的鼓勵。'; st.className = 'status-line ok';
+          }
+          renderComments(); renderWall(); renderGrades();
+        }).catch(function(err){
+          st.textContent = '評語沒有送出：' + err.message; st.className = 'status-line err';
+        }).finally(function(){ btn.disabled = false; });
       });
 
       /* ---------- overlays ---------- */
@@ -1166,17 +990,10 @@ function handleComment_(data) {
       function addFiles(fileList){
         var files = Array.prototype.slice.call(fileList).filter(function(f){ return f.type.indexOf('image/') === 0; });
         if (!files.length){ toast('請選取圖片檔（JPG / PNG）'); return; }
-        var pending = files.length;
-        files.forEach(function(f){
-          var reader = new FileReader();
-          reader.onload = function(){
-            state.uploadPages.push({ url: String(reader.result), file: f });
-            pending--;
-            if (pending === 0) renderThumbs();
-          };
-          reader.onerror = function(){ pending--; if (pending === 0) renderThumbs(); };
-          reader.readAsDataURL(f);
-        });
+        // 依檔名數字排序（1、2、…、10），避免頁面順序亂掉
+        files.sort(function(a, b){ return a.name.localeCompare(b.name, 'zh-Hant', { numeric: true }); });
+        files.forEach(function(f){ state.uploadPages.push({ url: URL.createObjectURL(f), file: f }); });
+        renderThumbs();
       }
       function renderThumbs(){
         var box = $('thumbs');
@@ -1199,7 +1016,7 @@ function handleComment_(data) {
         });
         box.querySelectorAll('[data-del]').forEach(function(b){
           b.addEventListener('click', function(){
-            state.uploadPages.splice(Number(b.getAttribute('data-del')), 1);
+            URL.revokeObjectURL(state.uploadPages.splice(Number(b.getAttribute('data-del')), 1)[0].url);
             renderThumbs();
           });
         });
@@ -1211,21 +1028,30 @@ function handleComment_(data) {
         else { note.textContent = '共 ' + n + ' 頁，超過 12 頁了（標準是 9～12 頁）'; note.className = 'page-note warn'; }
       }
 
-      function fileToBase64(file){
+      // 縮小並轉成 JPG：AI 生成的 PNG 常有好幾 MB，縮小後傳得快又穩
+      function pageToJpegBase64(page, pageNo){
         return new Promise(function(resolve, reject){
-          var r = new FileReader();
-          r.onload = function(){
-            var s = String(r.result);
-            resolve(s.substring(s.indexOf(',') + 1));
+          var img = new Image();
+          img.onload = function(){
+            var scale = Math.min(1, 1600 / img.naturalWidth, 6000 / img.naturalHeight);
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            var ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            var url = c.toDataURL('image/jpeg', 0.86);
+            resolve(url.substring(url.indexOf(',') + 1));
           };
-          r.onerror = reject;
-          r.readAsDataURL(file);
+          img.onerror = function(){ reject(gasError('第 ' + pageNo + ' 頁的圖片打不開，請改存成 JPG 或 PNG 再選一次。')); };
+          img.src = page.url;
         });
       }
 
+      var uploadJob = null;
       $('uploadForm').addEventListener('submit', function(e){
         e.preventDefault();
-        var className = $('uClass').value.trim(), seatNo = $('uSeat').value.trim(), name = $('uName').value.trim();
+        var className = $('uClass').value.trim(), seatNo = normSeat($('uSeat').value), name = $('uName').value.trim();
         var theme = $('uTheme').value.trim(), episode = Number($('uEp').value), epTitle = $('uEpTitle').value.trim();
         var format = document.querySelector('input[name="uFormat"]:checked').value;
         var intro = $('uIntro').value.trim();
@@ -1236,41 +1062,58 @@ function handleComment_(data) {
         var btn = $('submitUpload');
         btn.disabled = true;
 
-        var work = {
-          id: 'w' + Date.now(), className: className, seatNo: seatNo, name: name, theme: theme,
-          episode: episode, epTitle: epTitle, format: format, intro: intro,
-          pageCount: state.uploadPages.length,
-          pages: state.uploadPages.map(function(p){ return p.url; }),
-          createdAt: new Date().toISOString()
-        };
-
-        if (!state.gasUrl){
-          state.works.unshift(work);
-          finishUpload('試用模式：作品已貼上這台裝置的作品牆（重新整理後會消失）。老師連上 GAS 後就能全班共享。');
-          return;
+        var pages = state.uploadPages.slice();
+        // 內容沒變時重按「貼上作品牆」會沿用同一個編號，已傳好的頁面不用重傳
+        var info = { className: className, seatNo: seatNo, name: name, theme: theme, episode: episode,
+                     epTitle: epTitle, format: format, intro: intro };
+        var signature = JSON.stringify([info, pages.map(function(p){ return p.url; })]);
+        if (!uploadJob || uploadJob.signature !== signature){
+          uploadJob = { signature: signature, fileIds: [],
+                        id: 'w' + Date.now() + Math.random().toString(36).slice(2, 7) };
         }
-        st.textContent = '上傳中…正在把 ' + work.pageCount + ' 頁圖片存進 Google 雲端硬碟，請稍等。'; st.className = 'status-line';
-        Promise.all(state.uploadPages.map(function(p, i){
-          return fileToBase64(p.file).then(function(b64){
-            return { name: p.file.name || ('page' + (i + 1) + '.jpg'), mimeType: p.file.type || 'image/jpeg', data: b64 };
+        var job = uploadJob;
+        function send(extra){
+          return gasPostRetry(Object.assign({ uploadId: job.id }, info, extra), 4);
+        }
+        function sendPagesFrom(i){
+          if (i >= pages.length) return Promise.resolve();
+          st.textContent = '上傳中…第 ' + (i + 1) + ' / ' + pages.length + ' 頁，請不要關閉頁面。';
+          return pageToJpegBase64(pages[i], i + 1).then(function(b64){
+            return send({ action: 'uploadPage', index: i, mimeType: 'image/jpeg', data: b64 });
+          }).then(function(res){
+            job.fileIds[i] = res.fileId;
+            return sendPagesFrom(i + 1);
           });
-        })).then(function(pagesPayload){
-          return gasPostForm({ action: 'upload', className: className, seatNo: seatNo, name: name, theme: theme,
-            episode: episode, epTitle: epTitle, format: format, intro: intro, pages: pagesPayload });
-        }).then(function(ok){
-          if (!ok) throw new Error('post failed');
-          st.textContent = '已送出！正在重新載入作品牆…';
-          return loadFromGas();
+        }
+
+        st.textContent = '正在連接 Google 後台…'; st.className = 'status-line';
+        loadFromGas().then(function(ok){
+          updateGasPill();
+          if (!ok) throw gasError(state.loadError);
+          if (state.backendVersion < BACKEND_VERSION) throw gasError(OLD_BACKEND_MSG);
+          return sendPagesFrom(job.fileIds.length);
         }).then(function(){
-          finishUpload('上傳完成！你的作品已經貼上作品牆了。');
-        }).catch(function(){
+          st.textContent = '圖片都存好了，正在貼上作品牆…';
+          return send({ action: 'finishUpload', fileIds: job.fileIds });
+        }).then(function(res){
+          uploadJob = null;
+          return loadFromGas().then(function(){
+            if (!state.works.some(function(w){ return w.id === res.workId; })){
+              state.works.push(Object.assign({ id: res.workId, pageCount: res.pages.length, pages: res.pages,
+                                               createdAt: new Date().toISOString() }, info));
+            }
+            finishUpload('上傳完成！你的作品已經貼上作品牆了。');
+          });
+        }).catch(function(err){
           btn.disabled = false;
-          st.textContent = '上傳失敗。若剛更新過 GAS，請確認已「新增部署」產生新版本再試一次；也請確認部署存取權是「任何人」。'; st.className = 'status-line err';
+          st.textContent = '上傳沒有成功：' + err.message + ' 你填的資料和圖片都還在，可以再按一次「貼上作品牆」。';
+          st.className = 'status-line err';
         });
 
         function finishUpload(msg){
           btn.disabled = false;
           st.textContent = ''; st.className = 'status-line';
+          state.uploadPages.forEach(function(p){ URL.revokeObjectURL(p.url); });
           state.uploadPages = []; renderThumbs();
           $('uploadForm').reset();
           $('uploadOverlay').classList.remove('open');
@@ -1356,7 +1199,7 @@ function handleComment_(data) {
           lines.push([g.className, g.seatNo, g.name, g.eps[1] || 0, g.eps[2] || 0, g.eps[3] || 0, g.eps[4] || 0,
             g.completion, g.starScore, g.likeScore, g.partScore, g.bonus, g.total]);
         });
-        var csv = '﻿' + lines.map(function(r){
+        var csv = '' + lines.map(function(r){
           return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
         }).join('\r\n');
         var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -1369,36 +1212,40 @@ function handleComment_(data) {
       });
 
       /* ---------- teacher / GAS ---------- */
-      function reportGasStatus(ok){
+      function reportGasStatus(){
         var st = $('gasStatus');
-        if (!st) return;
-        if (ok){ st.textContent = '已連接 Google 後台，作品牆會自動同步最新資料。'; st.className = 'status-line ok'; }
-        else { st.textContent = '目前連不上 Google 後台，請稍後重新整理頁面再試一次。'; st.className = 'status-line err'; }
+        if (state.loadError){ st.textContent = state.loadError; st.className = 'status-line err'; }
+        else if (state.backendVersion < BACKEND_VERSION){ st.textContent = OLD_BACKEND_MSG; st.className = 'status-line err'; }
+        else { st.textContent = '已連接 Google 後台，作品牆會自動同步最新資料。'; st.className = 'status-line ok'; }
       }
-      var copyGasBtn = $('copyGas');
-      if (copyGasBtn){
-        copyGasBtn.addEventListener('click', function(){
-          var code = $('gasCode').textContent;
-          function done(){ toast('GAS 程式碼已複製，去 Apps Script 全選貼上吧'); }
-          function fallback(){
-            var ta = document.createElement('textarea');
-            ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
-            document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); done(); }
-            catch(e){ toast('複製失敗，請展開程式碼區塊手動全選複製'); }
-            ta.remove();
-          }
-          if (navigator.clipboard && navigator.clipboard.writeText){
-            navigator.clipboard.writeText(code).then(done).catch(fallback);
-          } else { fallback(); }
-        });
-      }
+      $('checkGas').addEventListener('click', function(){
+        var out = $('checkResult'), btn = $('checkGas');
+        function show(msg, ok){ out.textContent = msg; out.className = 'status-line ' + (ok ? 'ok' : 'err'); }
+        btn.disabled = true;
+        out.textContent = '檢查中…'; out.className = 'status-line';
+        fetch(state.gasUrl + '?action=check', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+          if (!d.version || d.version < BACKEND_VERSION){ show('✕ ' + OLD_BACKEND_MSG, false); return; }
+          var lines = ['✓ 後台是新版',
+            d.sheet ? '✓ 試算表：' + d.sheet : '✕ 試算表打不開：' + (d.sheetError || d.error),
+            d.folder ? '✓ 圖片資料夾：' + d.folder : '✕ 圖片資料夾打不開：' + (d.folderError || d.error)];
+          if (!d.ok) lines.push('請在 Apps Script 執行一次「setup」並允許所有權限，再部署「新版本」。');
+          show(lines.join('\n'), d.ok);
+        }).catch(function(){
+          show('✕ 後台沒有正常回應。請確認部署設定：執行身分「我」、存取權「任何人」，而且網址和這個網頁裡的一樣。', false);
+        }).finally(function(){ btn.disabled = false; });
+      });
 
       /* ---------- init ---------- */
       renderThumbs();
       updateGasPill();
       $('wallHint').textContent = '正在從 Google 後台載入作品…';
-      loadFromGas().then(function(ok){ refreshAll(); reportGasStatus(ok); });
+      function sync(){ return loadFromGas().then(function(){ refreshAll(); reportGasStatus(); }); }
+      sync();
+      // 像 Padlet 一樣自動更新；正在閱讀、填表或頁面在背景時先不更新
+      setInterval(function(){
+        if (document.hidden || pendingWrites > 0 || document.querySelector('.overlay.open')) return;
+        sync();
+      }, 60000);
     })();
     </script>
   </body>
