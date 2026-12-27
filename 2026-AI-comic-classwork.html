@@ -5,1772 +5,1247 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
-    <title>AI漫畫創作教室</title>
+    <title>AI漫畫作品牆</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-    <style>
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
-      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
     <style>
       :root{
+        --bg:#f4f1ff;
+        --bg-dot:#e4ddff;
         --ink:#2d2a55;
-        --ink-soft:#5a5680;
-        --paper:#f5f3ff;
+        --ink-soft:#5b5783;
         --card:#ffffff;
-        --line:#e4e0fb;
+        --line:#ddd6fb;
         --pink:#ff5d8f;
-        --pink-dark:#e0447c;
-        --blue:#2fb3ff;
-        --blue-dark:#1b93dd;
-        --violet:#7c5cff;
-        --violet-dark:#6547e0;
-        --yellow:#ffd23f;
-        --yellow-dark:#eab308;
-        --mint:#22c98d;
-        --mint-dark:#159a6a;
+        --pink-soft:#ffe3ee;
+        --blue:#2fa8f5;
+        --blue-soft:#dcf2ff;
+        --yellow:#ffc61a;
+        --yellow-soft:#fff3c4;
+        --green:#22bd7d;
+        --green-soft:#d8f7e9;
+        --purple:#7c5cff;
+        --purple-soft:#e9e2ff;
         --orange:#ff8a3d;
-        --radius:22px;
+        --orange-soft:#ffe8d6;
+        --radius:18px;
+        --shadow:0 3px 0 rgba(45,42,85,.9);
       }
       *{ box-sizing:border-box; }
       html{ scroll-behavior:smooth; }
       body{
         margin:0;
-        font-family:"Noto Sans TC", system-ui, sans-serif;
+        font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
         color:var(--ink);
-        background-color:var(--paper);
-        background-image:
-          radial-gradient(circle, #ddd6ff 1.6px, transparent 1.7px),
-          radial-gradient(circle, #ffd9e7 1.6px, transparent 1.7px);
-        background-size:34px 34px, 46px 46px;
-        background-position:0 0, 12px 20px;
-        line-height:1.65;
+        background:var(--bg);
+        background-image:radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px);
+        background-size:26px 26px;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing:antialiased;
       }
-      h1,h2,h3,.display{ font-family:"Baloo 2","Noto Sans TC",sans-serif; letter-spacing:.01em; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea{ min-height:2.5rem; }
       button{ font-family:inherit; cursor:pointer; }
-      input,select,textarea{ font-family:inherit; font-size:1rem; color:var(--ink); }
-      a{ color:var(--violet-dark); }
+      input, select, textarea{ font-family:inherit; font-size:1rem; color:var(--ink); }
+      img{ max-width:100%; }
+      .num{ font-family:"Baloo 2","Noto Sans TC",sans-serif; }
 
-      /* ---------- Header ---------- */
+      /* ---------- top bar ---------- */
       .topbar{
-        position:sticky; top:0; z-index:50;
-        background:rgba(255,255,255,.92);
-        backdrop-filter:blur(8px);
-        border-bottom:3px solid var(--line);
+        position:sticky; top:0; z-index:40;
+        background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+        border-bottom:3px solid var(--ink);
       }
-      .topbar-inner{
-        max-width:1080px; margin:0 auto; padding:.55rem 1rem;
-        display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
+      .topbar-in{
+        max-width:1180px; margin:0 auto; padding:.55rem 1rem;
+        display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
       }
-      .brand{ display:flex; align-items:center; gap:.6rem; margin-right:auto; min-width:0; }
-      .brand .mascot{ width:52px; height:52px; flex:none; }
-      .brand h1{ font-size:1.35rem; margin:0; line-height:1.15; }
-      .brand p{ margin:0; font-size:.8rem; color:var(--ink-soft); font-weight:700; }
-      .records-btn{
-        display:flex; align-items:center; gap:.55rem; text-decoration:none;
-        background:#eafff4; border:2.5px solid var(--mint); color:#0c6b47;
-        border-radius:999px; padding:.35rem .95rem .35rem .5rem;
-        box-shadow:0 4px 0 #b9ecd6; font-weight:900;
+      .logo{ display:flex; align-items:center; gap:.5rem; margin-right:.4rem; }
+      .logo svg{ width:40px; height:40px; flex:none; }
+      .logo .logo-t{ font-weight:900; font-size:1.06rem; line-height:1.15; }
+      .logo .logo-s{ font-size:.72rem; color:var(--ink-soft); font-weight:700; }
+      .nav{ display:flex; gap:.45rem; flex-wrap:wrap; margin-left:auto; align-items:center; }
+      .nav-btn{
+        border:2px solid var(--ink); background:#fff; color:var(--ink);
+        border-radius:999px; padding:.42rem .95rem; font-weight:800; font-size:.92rem;
+        box-shadow:0 2px 0 rgba(45,42,85,.9); transition:transform .08s ease, background .15s;
       }
-      .records-btn:hover{ transform:translateY(-1px); }
-      .records-btn .rb-star{ width:34px; height:34px; flex:none; }
-      .records-btn .rb-title{ font-size:1rem; line-height:1.1; display:block; }
-      .records-btn .rb-sub{ font-size:.68rem; font-weight:700; color:#3d8b6c; display:block; }
-      .wall-btn{
-        display:flex; align-items:center; gap:.5rem; text-decoration:none;
-        background:var(--pink); border:2.5px solid #c92f66; color:#fff;
-        border-radius:999px; padding:.3rem 1.05rem .3rem .45rem;
-        box-shadow:0 4px 0 #ffb3cb; font-weight:900;
+      .nav-btn:active{ transform:translateY(2px); box-shadow:none; }
+      .nav-btn.active{ background:var(--yellow); }
+      .btn-upload{
+        border:2px solid var(--ink); background:var(--pink); color:#fff;
+        border-radius:999px; padding:.42rem 1.05rem; font-weight:900; font-size:.92rem;
+        box-shadow:0 2px 0 rgba(45,42,85,.9);
       }
-      .wall-btn:hover{ transform:translateY(-1px); }
-      .wall-btn svg{ width:46px; height:46px; flex:none; margin:-.35rem 0; }
-      .wall-btn:hover svg{ animation:wall-wiggle .5s ease; }
-      .wall-btn .wb-title{ font-size:1.08rem; line-height:1.1; display:block; }
-      .wall-btn .wb-sub{ font-size:.7rem; font-weight:700; display:block; }
-      @keyframes wall-wiggle{ 25%{ transform:rotate(-9deg); } 75%{ transform:rotate(9deg); } }
-      @media (prefers-reduced-motion: reduce){ .wall-btn:hover svg{ animation:none; } }
-      @media (max-width:640px){
-        .topbar .brand .mascot{ width:40px; height:40px; }
-        .topbar .brand p{ font-size:.68rem; }
-        .topbar .dl-btn{ font-size:.76rem; padding:.3rem .6rem; }
-        .topbar .wall-btn, .topbar .records-btn{ flex:1; justify-content:center; white-space:nowrap; }
-        .topbar .wb-sub, .topbar .rb-sub{ display:none; }
+      .btn-upload:active{ transform:translateY(2px); box-shadow:none; }
+      .gas-pill{
+        font-size:.75rem; font-weight:800; border-radius:999px; padding:.3rem .7rem;
+        border:2px dashed var(--ink-soft); color:var(--ink-soft); background:#fff;
+        display:inline-flex; align-items:center; gap:.35rem; min-height:2rem;
       }
-      .dl-btn{
-        background:var(--yellow); border:2.5px solid #d9a400; color:#5c4300;
-        border-radius:999px; padding:.45rem .95rem; font-weight:900; font-size:.92rem;
-        box-shadow:0 4px 0 #f3d67c;
-      }
-      .dl-btn:hover{ transform:translateY(-1px); }
+      .gas-pill.on{ border-style:solid; border-color:var(--green); color:#0c7a4e; background:var(--green-soft); }
+      .gas-pill .dot{ width:9px; height:9px; border-radius:50%; background:#b9b4d9; flex:none; }
+      .gas-pill.on .dot{ background:var(--green); }
 
-      /* ---------- Layout ---------- */
-      .wrap{ max-width:1080px; margin:0 auto; padding:1.1rem 1rem 3rem; }
-      .hero-strip{
-        background:linear-gradient(100deg,#fff 30%,#fdf3ff);
-        border:2.5px solid var(--line); border-radius:var(--radius);
-        padding:1rem 1.2rem; margin-bottom:1rem;
-        display:flex; gap:1rem; align-items:center; flex-wrap:wrap;
-      }
-      .hero-strip h2{ margin:0 0 .2rem; font-size:1.3rem; }
-      .hero-strip p{ margin:0; color:var(--ink-soft); font-size:.95rem; max-width:640px; }
-      .hero-strip .sparkles{ margin-left:auto; display:flex; gap:.4rem; }
-      .hero-strip .sparkles span{
-        width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-        font-family:"Baloo 2"; font-weight:800; color:#fff; font-size:1.05rem;
-      }
+      main{ max-width:1180px; margin:0 auto; padding:1.1rem 1rem 3rem; }
 
-      /* ---------- Step nav ---------- */
-      .progress-track{ height:12px; background:#e9e5ff; border-radius:99px; overflow:hidden; margin:.4rem 0 .8rem; border:2px solid var(--line); }
-      .progress-fill{ height:100%; background:repeating-linear-gradient(45deg,var(--yellow) 0 14px,#ffdf6b 14px 28px); width:11%; transition:width .35s ease; }
-      .steps{ display:flex; gap:.45rem; flex-wrap:wrap; margin-bottom:1.1rem; }
-      .step-pill{
-        border:2.5px solid var(--line); background:#fff; color:var(--ink-soft);
-        border-radius:999px; padding:.42rem .8rem; font-weight:900; font-size:.9rem;
-        display:flex; align-items:center; gap:.45rem; min-height:2.6rem;
+      /* ---------- hero strip ---------- */
+      .hero{
+        background:#fff; border:3px solid var(--ink); border-radius:22px;
+        box-shadow:6px 6px 0 rgba(45,42,85,.9);
+        padding:1.05rem 1.2rem; display:flex; gap:1.1rem; align-items:center; flex-wrap:wrap;
       }
-      .step-pill .num{
-        width:24px;height:24px;border-radius:50%; background:#efeaff; color:var(--violet-dark);
-        display:grid; place-items:center; font-size:.82rem; font-family:"Baloo 2"; font-weight:800; flex:none;
+      .hero h1{ font-size:1.32rem; margin:0 0 .3rem; font-weight:900; }
+      .hero p{ margin:0; color:var(--ink-soft); font-size:.93rem; line-height:1.55; max-width:56ch; }
+      .hero-stats{ display:flex; gap:.6rem; margin-left:auto; flex-wrap:wrap; }
+      .stat{
+        border:2px solid var(--ink); border-radius:14px; padding:.45rem .8rem; text-align:center; min-width:86px;
       }
-      .step-pill.active{ background:var(--yellow); border-color:var(--yellow-dark); color:#4d3800; box-shadow:0 4px 0 #f3d67c; }
-      .step-pill.active .num{ background:#fff; color:#b97e00; }
-      .step-pill.done{ border-color:#bfe9d6; color:#0c6b47; background:#eafff4; }
-      .step-pill.done .num{ background:var(--mint); color:#fff; }
+      .stat b{ display:block; font-size:1.3rem; line-height:1.1; }
+      .stat span{ font-size:.74rem; font-weight:800; color:var(--ink-soft); }
+      .stat.s-pink{ background:var(--pink-soft); } .stat.s-blue{ background:var(--blue-soft); }
+      .stat.s-yellow{ background:var(--yellow-soft); } .stat.s-green{ background:var(--green-soft); }
 
-      /* ---------- Panels & cards ---------- */
-      .panel{ display:none; }
-      .panel.show{ display:block; animation:pop .3s ease; }
-      @keyframes pop{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
-      @media (prefers-reduced-motion: reduce){ .panel.show{ animation:none; } html{ scroll-behavior:auto; } }
-      .card{
-        background:var(--card); border:2.5px solid var(--line); border-radius:var(--radius);
-        padding:1.2rem 1.25rem; margin-bottom:1rem;
-        box-shadow:0 6px 0 rgba(124,92,255,.07);
+      /* ---------- filters ---------- */
+      .filters{
+        margin-top:1.1rem; display:flex; gap:.55rem; flex-wrap:wrap; align-items:center;
       }
-      .card h2{ margin:.1rem 0 .4rem; font-size:1.45rem; display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
-      .card h3{ margin:1.1rem 0 .45rem; font-size:1.08rem; }
-      .card h3:first-of-type{ margin-top:.4rem; }
-      .card .lead{ color:var(--ink-soft); margin:.1rem 0 .8rem; }
+      .filters input[type="search"], .filters select{
+        border:2px solid var(--ink); border-radius:999px; background:#fff; padding:.45rem .95rem; font-weight:600;
+      }
+      .filters input[type="search"]{ flex:1 1 200px; }
+      .filters select{ flex:0 1 auto; }
+      .filters .hint{ font-size:.8rem; color:var(--ink-soft); font-weight:700; width:100%; }
+
+      /* ---------- wall ---------- */
+      .wall{ margin-top:1rem; columns:3 300px; column-gap:1.05rem; }
+      .work-card{
+        break-inside:avoid; margin:0 0 1.05rem; background:var(--card);
+        border:2.5px solid var(--ink); border-radius:var(--radius); overflow:hidden;
+        box-shadow:5px 5px 0 rgba(45,42,85,.16);
+      }
+      .work-cover{ position:relative; background:#efeafd; cursor:pointer; }
+      .work-cover img{ display:block; width:100%; aspect-ratio:3/3.4; object-fit:cover; object-position:top center; }
+      .work-cover.noimg{ aspect-ratio:3/2.2; display:flex; align-items:center; justify-content:center; font-size:2.4rem; }
       .badge{
-        font-size:.75rem; font-weight:900; padding:.18rem .6rem; border-radius:999px; color:#fff;
-        font-family:"Noto Sans TC"; letter-spacing:.03em;
+        position:absolute; font-size:.74rem; font-weight:900; border:2px solid var(--ink);
+        border-radius:999px; padding:.14rem .6rem; background:#fff;
       }
-      .badge.pink{ background:var(--pink); } .badge.blue{ background:var(--blue); }
-      .badge.violet{ background:var(--violet); } .badge.mint{ background:var(--mint); }
-      .badge.orange{ background:var(--orange); } .badge.yellow{ background:var(--yellow); color:#5c4300; }
-
-      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:0 1.1rem; }
-      .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:0 1.1rem; }
-      @media (max-width:720px){ .grid2,.grid3{ grid-template-columns:1fr; } }
-      .field{ margin-bottom:.85rem; }
-      .field label{ display:block; font-weight:900; font-size:.93rem; margin-bottom:.3rem; }
-      .field label .req{ color:var(--pink); }
-      .field .hint{ font-size:.8rem; color:var(--ink-soft); font-weight:500; margin-top:.25rem; }
-      .field input[type="text"], .field input[type="number"], .field select, .field textarea{
-        width:100%; border:2.5px solid var(--line); border-radius:14px; padding:.55rem .75rem;
-        background:#fcfbff; outline:none;
-      }
-      .field textarea{ resize:vertical; }
-      .field input:focus, .field select:focus, .field textarea:focus{ border-color:var(--violet); background:#fff; box-shadow:0 0 0 3px #e7e1ff; }
-
-      .chips{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.45rem; }
-      .chip{
-        border:2px solid var(--line); background:#fff; border-radius:999px;
-        padding:.28rem .75rem; font-size:.86rem; font-weight:700; color:var(--ink-soft); min-height:2.25rem;
-      }
-      .chip:hover{ border-color:var(--violet); color:var(--violet-dark); }
-      .chip.on{ background:var(--violet); border-color:var(--violet-dark); color:#fff; box-shadow:0 3px 0 #c9bcff; }
-      .chips.pink .chip.on{ background:var(--pink); border-color:var(--pink-dark); box-shadow:0 3px 0 #ffc2d6; }
-      .chips.blue .chip.on{ background:var(--blue); border-color:var(--blue-dark); box-shadow:0 3px 0 #bde7ff; }
-
-      /* option cards (single select) */
-      .opt-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:.7rem; }
-      .opt{
-        text-align:left; border:2.5px solid var(--line); background:#fcfbff; border-radius:18px;
-        padding:.8rem .9rem; width:100%;
-      }
-      .opt b{ display:block; font-size:1rem; margin-bottom:.15rem; }
-      .opt span{ font-size:.83rem; color:var(--ink-soft); font-weight:500; display:block; line-height:1.5; }
-      .opt:hover{ border-color:var(--blue); }
-      .opt.on{ border-color:var(--blue-dark); background:#eaf7ff; box-shadow:0 4px 0 #bde7ff; }
-      .opt.on b{ color:#0d6fae; }
-      .opt-grid.pink .opt:hover{ border-color:var(--pink); }
-      .opt-grid.pink .opt.on{ border-color:var(--pink-dark); background:#fff0f5; box-shadow:0 4px 0 #ffc2d6; }
-      .opt-grid.pink .opt.on b{ color:var(--pink-dark); }
-
-      /* live character card */
-      .char-preview{
-        border-radius:18px; padding:1rem 1.1rem; border:2.5px dashed #c9bcff; background:#f7f4ff;
-      }
-      .char-preview.villain{ border-color:#ffb9d0; background:#fff5f8; }
-      .char-preview h4{ margin:0 0 .5rem; font-family:"Baloo 2","Noto Sans TC"; font-size:1.05rem; }
-      .char-preview dl{ margin:0; display:grid; grid-template-columns:auto 1fr; gap:.15rem .8rem; font-size:.92rem; }
-      .char-preview dt{ font-weight:900; color:var(--ink-soft); }
-      .char-preview dd{ margin:0; }
-
-      .prompt-box{
-        width:100%; border:2.5px solid var(--line); border-radius:14px; background:#fffdf5;
-        padding:.7rem .8rem; font-size:.9rem; line-height:1.7; resize:vertical;
-      }
-      .prompt-box.neg{ background:#fff5f8; }
-      .btn-row{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.7rem; align-items:center; }
+      .badge-ep{ top:.55rem; left:.55rem; background:var(--yellow); }
+      .badge-fmt{ top:.55rem; right:.55rem; background:var(--blue-soft); }
+      .badge-bonus{ top:.55rem; left:.55rem; background:var(--pink); color:#fff; }
+      .work-body{ padding:.8rem .95rem .95rem; }
+      .work-theme{ font-size:.74rem; font-weight:900; color:var(--purple); letter-spacing:.04em; }
+      .work-title{ font-size:1.08rem; font-weight:900; margin:.15rem 0 .25rem; line-height:1.35; }
+      .work-author{ font-size:.83rem; color:var(--ink-soft); font-weight:700; }
+      .work-intro{ font-size:.88rem; line-height:1.55; margin:.5rem 0 .6rem; color:#3d3968; }
+      .work-meta{ display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; font-size:.85rem; font-weight:800; }
+      .stars-view{ color:#f5a623; letter-spacing:.08em; font-size:.95rem; }
+      .stars-view .dim{ color:#ddd6fb; }
+      .work-actions{ display:flex; gap:.5rem; margin-top:.75rem; }
       .btn{
-        border-radius:999px; padding:.55rem 1.2rem; font-weight:900; font-size:.98rem;
-        border:2.5px solid transparent; min-height:2.9rem;
+        border:2px solid var(--ink); border-radius:999px; background:#fff; color:var(--ink);
+        font-weight:800; padding:.42rem .95rem; font-size:.9rem; box-shadow:0 2px 0 rgba(45,42,85,.9);
       }
-      .btn.primary{ background:var(--violet); border-color:var(--violet-dark); color:#fff; box-shadow:0 4px 0 #c9bcff; }
-      .btn.pink{ background:var(--pink); border-color:var(--pink-dark); color:#fff; box-shadow:0 4px 0 #ffc2d6; }
-      .btn.blue{ background:var(--blue); border-color:var(--blue-dark); color:#fff; box-shadow:0 4px 0 #bde7ff; }
-      .btn.mint{ background:var(--mint); border-color:var(--mint-dark); color:#fff; box-shadow:0 4px 0 #b9ecd6; }
-      .btn.ghost{ background:#fff; border-color:var(--line); color:var(--ink-soft); box-shadow:0 4px 0 #eeeafd; }
-      .btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.08); }
-      .btn:disabled{ opacity:.55; cursor:wait; }
-      .copy-note{ font-size:.85rem; font-weight:900; color:var(--mint-dark); }
+      .btn:active{ transform:translateY(2px); box-shadow:none; }
+      .btn.primary{ background:var(--blue); color:#fff; flex:1; }
+      .btn.pink{ background:var(--pink); color:#fff; }
+      .btn.yellow{ background:var(--yellow); }
+      .btn.green{ background:var(--green); color:#fff; }
+      .btn.ghost{ box-shadow:none; }
+      .btn:disabled{ opacity:.55; cursor:not-allowed; }
+      .like-btn.liked{ background:var(--pink-soft); color:#d81b60; border-color:#d81b60; }
 
-      .nav-row{ display:flex; justify-content:space-between; gap:.7rem; margin-top:.4rem; flex-wrap:wrap; }
-      .status{ border-radius:14px; padding:.7rem .95rem; font-weight:700; font-size:.93rem; display:none; margin-top:.8rem; }
-      .status.ok{ display:block; background:#eafff4; border:2px solid #9fe3c3; color:#0c6b47; }
-      .status.err{ display:block; background:#fff0f3; border:2px solid #ffb9c9; color:#a11740; }
-      .status.info{ display:block; background:#eaf7ff; border:2px solid #a8dcff; color:#0d5c8c; }
+      .empty{
+        margin-top:1.2rem; background:#fff; border:3px dashed var(--ink-soft); border-radius:22px;
+        padding:2.2rem 1.4rem; text-align:center;
+      }
+      .empty h2{ margin:.4rem 0 .5rem; font-size:1.25rem; }
+      .empty p{ color:var(--ink-soft); line-height:1.65; max-width:52ch; margin:0 auto 1rem; font-size:.94rem; }
+      .empty svg{ width:74px; height:74px; }
 
-      /* turnaround layout map */
-      .layout-map{
-        display:grid; grid-template-columns:3fr 2fr; grid-template-rows:1fr 1fr; gap:.6rem; margin:.6rem 0;
+      /* ---------- views ---------- */
+      .view{ display:none; }
+      .view.active{ display:block; }
+      .panel{
+        background:#fff; border:3px solid var(--ink); border-radius:22px;
+        box-shadow:6px 6px 0 rgba(45,42,85,.9); padding:1.2rem; margin-top:1.1rem;
       }
-      .lm-cell{ border:2.5px solid var(--line); border-radius:16px; padding:.7rem .8rem; background:#fcfbff; }
-      .lm-cell b{ display:block; font-size:.95rem; margin-bottom:.25rem; }
-      .lm-cell ul{ margin:.2rem 0 0; padding-left:1.15rem; font-size:.85rem; color:var(--ink-soft); }
-      .lm-main{ grid-row:1 / span 2; background:#eaf7ff; border-color:#a8dcff; }
-      .lm-head{ background:#fff7e0; border-color:#ffe08a; }
-      .lm-detail{ background:#fff0f5; border-color:#ffb9d0; }
-      .lm-views{ display:flex; gap:.45rem; margin-top:.4rem; }
-      .lm-views span{ flex:1; text-align:center; background:#fff; border:2px dashed #a8dcff; border-radius:10px; padding:.45rem .2rem; font-weight:900; font-size:.85rem; }
-      @media (max-width:640px){ .layout-map{ grid-template-columns:1fr; grid-template-rows:auto; } .lm-main{ grid-row:auto; } }
+      .panel h2{ margin:0 0 .4rem; font-size:1.25rem; font-weight:900; }
+      .panel h3{ margin:1.2rem 0 .45rem; font-size:1.02rem; font-weight:900; }
+      .panel p, .panel li{ line-height:1.65; font-size:.94rem; }
+      .panel .sub{ color:var(--ink-soft); margin:0 0 .8rem; }
 
-      .lock-list, .check-list{ list-style:none; margin:.4rem 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.45rem .9rem; }
-      @media (max-width:640px){ .lock-list,.check-list{ grid-template-columns:1fr; } }
-      .lock-list li, .check-list li{
-        background:#fcfbff; border:2px solid var(--line); border-radius:12px; padding:.5rem .75rem; font-size:.92rem; font-weight:700;
-        display:flex; gap:.55rem; align-items:flex-start;
-      }
-      .lock-list li::before{ content:""; width:14px; height:14px; flex:none; margin-top:.32rem; border-radius:4px; background:var(--violet); box-shadow:inset 0 0 0 3px #fff; border:2px solid var(--violet-dark); }
-      .check-list li::before{ content:""; width:14px; height:14px; flex:none; margin-top:.32rem; border-radius:50%; background:var(--mint); box-shadow:inset 0 0 0 3px #fff; border:2px solid var(--mint-dark); }
-      .mini-list{ margin:.3rem 0 .3rem; padding-left:1.25rem; font-size:.93rem; }
-      .mini-list li{ margin:.18rem 0; }
+      /* grade table */
+      .grade-scroll{ overflow-x:auto; }
+      table.grade{ border-collapse:collapse; width:100%; min-width:640px; font-size:.9rem; }
+      table.grade th, table.grade td{ border:2px solid var(--line); padding:.5rem .6rem; text-align:center; }
+      table.grade th{ background:var(--purple-soft); font-weight:900; }
+      table.grade td.name{ text-align:left; font-weight:800; }
+      table.grade td.total{ font-weight:900; font-size:1.05rem; background:var(--yellow-soft); }
+      .ep-dots{ display:inline-flex; gap:.28rem; }
+      .ep-dot{ width:26px; height:26px; border-radius:50%; border:2px solid var(--ink); display:inline-flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:900; background:#fff; color:var(--ink-soft); }
+      .ep-dot.done{ background:var(--green); color:#fff; border-color:var(--ink); }
+      .ep-dot.part{ background:var(--yellow); color:var(--ink); }
+      .ep-dot.bonus{ background:var(--pink); color:#fff; }
+      .rule-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.8rem; margin-top:.6rem; }
+      .rule-card{ border:2px solid var(--ink); border-radius:14px; padding:.75rem .9rem; }
+      .rule-card b{ display:block; font-size:1rem; margin-bottom:.2rem; }
+      .rule-card span{ font-size:.85rem; color:var(--ink-soft); line-height:1.55; display:block; }
+      .rule-card .pts{ font-size:1.35rem; color:var(--pink); }
+      .rule-card.c1{ background:var(--blue-soft);} .rule-card.c2{ background:var(--yellow-soft);}
+      .rule-card.c3{ background:var(--pink-soft);} .rule-card.c4{ background:var(--green-soft);}
+      .rule-card.c5{ background:var(--purple-soft);}
 
-      /* assembler */
-      .assemble-out{
-        background:#fffdf5; border:2.5px dashed var(--yellow-dark); border-radius:16px;
-        padding:.9rem 1rem; font-size:1.08rem; font-weight:900; line-height:1.8; margin-top:.6rem;
+      /* forms */
+      .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.8rem .9rem; }
+      .field{ display:flex; flex-direction:column; gap:.3rem; }
+      .field.full{ grid-column:1 / -1; }
+      .field label{ font-weight:900; font-size:.88rem; }
+      .field label .req{ color:var(--pink); }
+      .field .tip{ font-size:.78rem; color:var(--ink-soft); font-weight:600; }
+      .field input, .field select, .field textarea{
+        border:2px solid var(--ink); border-radius:12px; padding:.5rem .7rem; background:#fff; width:100%;
       }
-      .seg-label{ font-weight:900; font-size:.95rem; margin:.9rem 0 .35rem; }
-      .seg-label:first-of-type{ margin-top:.2rem; }
+      .field textarea{ resize:vertical; min-height:4.2rem; }
+      .seg{ display:flex; gap:.5rem; flex-wrap:wrap; }
+      .seg label{
+        border:2px solid var(--ink); border-radius:999px; padding:.5rem 1rem; font-weight:800; cursor:pointer;
+        background:#fff; display:inline-flex; align-items:center; gap:.4rem; min-height:2.5rem;
+      }
+      .seg input{ accent-color:var(--pink); width:1.1rem; height:1.1rem; min-height:0; }
+      .seg label:has(input:checked){ background:var(--yellow-soft); border-color:var(--ink); box-shadow:0 2px 0 rgba(45,42,85,.9); }
+      .drop{
+        border:3px dashed var(--purple); border-radius:16px; background:var(--purple-soft);
+        padding:1.1rem; text-align:center; font-weight:800; cursor:pointer;
+      }
+      .drop small{ display:block; font-weight:600; color:var(--ink-soft); margin-top:.3rem; }
+      .thumbs{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.7rem; }
+      .thumb{
+        width:104px; border:2px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; position:relative;
+      }
+      .thumb img{ width:100%; height:104px; object-fit:cover; display:block; }
+      .thumb .pg{ position:absolute; top:.25rem; left:.25rem; background:var(--ink); color:#fff; font-size:.7rem; font-weight:900; border-radius:999px; padding:.05rem .5rem; }
+      .thumb .tbtns{ display:flex; }
+      .thumb .tbtns button{ flex:1; border:none; border-top:2px solid var(--ink); background:#fff; font-weight:900; min-height:2rem; font-size:.85rem; }
+      .thumb .tbtns button + button{ border-left:2px solid var(--ink); }
+      .page-note{ font-weight:800; font-size:.88rem; margin-top:.55rem; }
+      .page-note.ok{ color:#0c7a4e; } .page-note.warn{ color:#c2570b; }
+      .status-line{ font-size:.88rem; font-weight:700; margin-top:.7rem; min-height:1.3em; }
+      .status-line.err{ color:#c2185b; } .status-line.ok{ color:#0c7a4e; }
 
-      /* script pages */
-      .page-card{ border:2.5px solid var(--line); border-radius:18px; padding:1rem 1.05rem; margin-bottom:.9rem; background:#fcfbff; }
-      .page-card header{ display:flex; align-items:center; gap:.6rem; margin-bottom:.6rem; }
-      .page-card header .pnum{
-        background:var(--violet); color:#fff; font-family:"Baloo 2"; font-weight:800;
-        border-radius:12px; padding:.15rem .7rem; font-size:1rem;
+      /* modal */
+      .overlay{
+        position:fixed; inset:0; background:rgba(45,42,85,.55); z-index:60;
+        display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:1rem .6rem 2rem;
       }
-      .page-card header button{ margin-left:auto; }
-      .del-page{ background:#fff; border:2px solid #ffb9c9; color:#a11740; border-radius:999px; padding:.25rem .8rem; font-weight:900; font-size:.85rem; }
+      .overlay.open{ display:flex; }
+      .modal{
+        background:#fff; border:3px solid var(--ink); border-radius:22px; width:100%; max-width:860px;
+        box-shadow:8px 8px 0 rgba(45,42,85,.9); padding:1.15rem 1.2rem 1.3rem; margin-top:.4rem;
+      }
+      .modal-head{ display:flex; align-items:flex-start; gap:.8rem; }
+      .modal-head h2{ margin:0; font-size:1.3rem; font-weight:900; flex:1; line-height:1.35; }
+      .x-btn{
+        border:2px solid var(--ink); background:var(--yellow); border-radius:50%; width:42px; height:42px; flex:none;
+        font-size:1.15rem; font-weight:900; box-shadow:0 2px 0 rgba(45,42,85,.9);
+      }
+      .reader-meta{ color:var(--ink-soft); font-weight:700; font-size:.9rem; margin:.2rem 0 .8rem; }
+      .reader-vertical{ display:flex; flex-direction:column; gap:.4rem; background:#191736; border-radius:14px; padding:.5rem; max-height:62vh; overflow-y:auto; }
+      .reader-vertical img{ width:100%; display:block; border-radius:6px; background:#fff; }
+      .reader-h{ background:#191736; border-radius:14px; padding:.6rem; text-align:center; }
+      .reader-h img{ max-height:62vh; width:auto; max-width:100%; margin:0 auto; display:block; border-radius:6px; background:#fff; }
+      .reader-nav{ display:flex; align-items:center; justify-content:center; gap:.9rem; margin-top:.7rem; }
+      .reader-nav .pg-ind{ font-weight:900; font-size:1rem; }
+      .interact{ margin-top:1rem; border-top:2px dashed var(--line); padding-top:.9rem; }
+      .interact-row{ display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
+      .rate-stars{ display:inline-flex; gap:.15rem; }
+      .rate-stars button{
+        border:none; background:none; font-size:1.9rem; line-height:1; color:#ddd6fb; padding:.1rem .15rem; min-height:2.6rem; min-width:2.4rem;
+      }
+      .rate-stars button.on{ color:#f5a623; }
+      .comment{
+        border:2px solid var(--line); border-radius:14px; padding:.6rem .8rem; margin-top:.55rem; background:#fbf9ff;
+      }
+      .comment .c-head{ font-size:.8rem; font-weight:900; color:var(--ink-soft); }
+      .comment .c-body{ font-size:.93rem; line-height:1.55; margin-top:.15rem; white-space:pre-wrap; word-break:break-word; }
+      .id-row{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:.55rem; margin:.6rem 0; }
+      .id-row input{ border:2px solid var(--ink); border-radius:10px; padding:.45rem .6rem; width:100%; }
 
-      details.teacher{ border:2.5px dashed #ffd9a8; background:#fffaf0; border-radius:var(--radius); padding:1rem 1.2rem; margin-top:1.2rem; }
-      details.teacher summary{ font-weight:900; font-size:1.05rem; cursor:pointer; padding:.3rem 0; }
-      details.teacher pre{
-        background:#2d2a55; color:#e8e6ff; border-radius:14px; padding:1rem; overflow-x:auto;
-        font-size:.8rem; line-height:1.6; white-space:pre-wrap; word-break:break-word;
+      .toast{
+        position:fixed; left:50%; bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+        transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; font-weight:800;
+        border-radius:999px; padding:.65rem 1.3rem; z-index:99; opacity:0; pointer-events:none; transition:all .25s ease;
+        max-width:92vw; text-align:center; font-size:.92rem;
       }
-      .foot-note{ text-align:center; color:var(--ink-soft); font-size:.85rem; margin-top:1.6rem; }
-      .save-note{ font-size:.82rem; color:var(--ink-soft); font-weight:700; }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      footer{ max-width:1180px; margin:0 auto; padding:0 1rem 2rem; color:var(--ink-soft); font-size:.8rem; font-weight:600; line-height:1.6; }
 
-      /* ---------- Rubric / 評分頁 ---------- */
-      .rubric-total{
-        display:flex; gap:1rem; align-items:center; flex-wrap:wrap;
-        background:linear-gradient(100deg,#fff7e0,#fff0f5); border:2.5px solid #ffe08a;
-        border-radius:18px; padding:1rem 1.1rem; margin-bottom:1rem;
+      @media (max-width:640px){
+        .form-grid{ grid-template-columns:1fr; }
+        .id-row{ grid-template-columns:1fr 1fr; }
+        .hero-stats{ margin-left:0; }
+        .logo .logo-s{ display:none; }
+        .modal{ padding:1rem .85rem 1.1rem; }
+        .stat{ min-width:72px; }
       }
-      .rubric-total .big-score{ font-family:"Baloo 2"; font-size:2.6rem; line-height:1; color:var(--violet-dark); }
-      .rubric-total .big-score small{ font-size:1rem; color:var(--ink-soft); }
-      .rubric-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
-      @media (max-width:720px){ .rubric-grid{ grid-template-columns:1fr; } }
-      .rubric-card{
-        border:2.5px solid var(--line); border-radius:18px; padding:1rem 1.05rem; background:#fcfbff;
-      }
-      .rubric-card header{ display:flex; align-items:flex-start; gap:.6rem; margin-bottom:.5rem; }
-      .rubric-card h3{ margin:0; font-size:1.08rem; line-height:1.35; flex:1; }
-      .score-badge{
-        flex:none; font-family:"Baloo 2"; font-weight:800; color:#fff; border-radius:999px;
-        padding:.22rem .7rem; font-size:.95rem; line-height:1.2;
-      }
-      .score-badge.c1{ background:var(--blue); } .score-badge.c2{ background:var(--violet); }
-      .score-badge.c3{ background:var(--mint); } .score-badge.c4{ background:var(--pink); }
-      .score-badge.c5{ background:var(--orange); } .score-badge.c6{ background:#eab308; color:#5c4300; }
-      .score-badge.c7{ background:#64748b; }
-      .score-bar{ height:10px; background:#ece9ff; border-radius:99px; overflow:hidden; margin:.45rem 0 .65rem; }
-      .score-bar i{ display:block; height:100%; border-radius:99px; }
-      .rubric-card ul{ margin:.2rem 0 .55rem; padding-left:1.2rem; font-size:.92rem; }
-      .rubric-card ul li{ margin:.22rem 0; }
-      .rubric-tip{
-        font-size:.86rem; font-weight:700; border-radius:12px; padding:.55rem .7rem; line-height:1.55;
-      }
-      .tip-blue{ background:#eaf7ff; color:#0d5c8c; } .tip-violet{ background:#f1edff; color:#4c2fd9; }
-      .tip-mint{ background:#eafff4; color:#0c6b47; } .tip-pink{ background:#fff0f5; color:#a11740; }
-      .tip-orange{ background:#fff4e8; color:#8a4a00; } .tip-yellow{ background:#fffbe0; color:#7a5b00; }
-      .tip-slate{ background:#f1f5f9; color:#334155; }
-      .self-check{
-        background:#fff; border:2.5px dashed var(--violet); border-radius:18px; padding:1rem 1.1rem; margin-top:1rem;
-      }
-      .self-check h3{ margin-top:0; }
     </style>
   </head>
   <body>
+
     <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M50 4 L61 35 L94 36 L68 57 L77 90 L50 71 L23 90 L32 57 L6 36 L39 35 Z" fill="#ffd23f" stroke="#eab308" stroke-width="3.5" stroke-linejoin="round"/>
-            <circle cx="41" cy="48" r="3.6" fill="#2d2a55"/>
-            <circle cx="59" cy="48" r="3.6" fill="#2d2a55"/>
-            <path d="M43 58 Q50 64 57 58" fill="none" stroke="#2d2a55" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="33" cy="55" r="4.4" fill="#ffb9d0"/>
-            <circle cx="67" cy="55" r="4.4" fill="#ffb9d0"/>
-            <rect x="63" y="66" width="26" height="19" rx="4" fill="#2fb3ff" stroke="#1b93dd" stroke-width="2.5" transform="rotate(14 76 75)"/>
-            <path d="M69 71 L86 78 M69 77 L85 83" stroke="#fff" stroke-width="2.4" stroke-linecap="round" transform="rotate(14 76 75)"/>
+      <div class="topbar-in">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 4l6.2 13.4L52 20l-10.4 9.4L44.6 44 32 36.6 19.4 44 22.4 29.4 12 20l13.8-2.6L32 4z" fill="#FFC61A" stroke="#2D2A55" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="26.5" cy="25" r="2.4" fill="#2D2A55"/>
+            <circle cx="37.5" cy="25" r="2.4" fill="#2D2A55"/>
+            <path d="M27 31c1.6 1.8 3.4 2.6 5 2.6s3.4-.8 5-2.6" stroke="#2D2A55" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="21" cy="29.5" r="2.6" fill="#FF9DBE"/>
+            <circle cx="43" cy="29.5" r="2.6" fill="#FF9DBE"/>
           </svg>
           <div>
-            <h1>AI 漫畫創作教室</h1>
-            <p>一步一步，做出你自己的漫畫！</p>
+            <div class="logo-t">漫畫作品牆</div>
+            <div class="logo-s">上傳 · 欣賞 · 互評</div>
           </div>
         </div>
-        <button class="dl-btn" id="btnDownloadTop" type="button">下載 HTML 檔</button>
-        <a class="records-btn" href="https://docs.google.com/spreadsheets/d/1HQxLnO7pUpNNV-1_7ZwyyoYe43uBCzcjeEj6h_QkazI/edit?usp=sharing" target="_blank" rel="noopener">
-          <svg class="rb-star" viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M50 4 L61 35 L94 36 L68 57 L77 90 L50 71 L23 90 L32 57 L6 36 L39 35 Z" fill="#ffd23f" stroke="#eab308" stroke-width="4" stroke-linejoin="round"/>
-            <circle cx="41" cy="48" r="4" fill="#2d2a55"/><circle cx="59" cy="48" r="4" fill="#2d2a55"/>
-            <path d="M43 58 Q50 64 57 58" fill="none" stroke="#2d2a55" stroke-width="3.4" stroke-linecap="round"/>
-          </svg>
-          <span><span class="rb-title">填寫記錄</span><span class="rb-sub">看自己與同學的作品</span></span>
-        </a>
-        <a class="wall-btn" href="https://btosichen.github.io/2026-AI-Comic/2026-AI-comic-classwork.html" target="_blank" rel="noopener">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M20 34 L22 9 L42 22 Z M80 34 L78 9 L58 22 Z" fill="#ffd23f" stroke="#2d2a55" stroke-width="4" stroke-linejoin="round"/>
-            <rect x="15" y="20" width="70" height="66" rx="15" fill="#fff" stroke="#2d2a55" stroke-width="4"/>
-            <path d="M17 62 H83 V71 Q83 84 70 84 H30 Q17 84 17 71 Z" fill="#8fd6ff"/>
-            <path d="M17 62 H83 M54 62 L47 84" stroke="#2d2a55" stroke-width="3.5"/>
-            <circle cx="36" cy="41" r="5" fill="#2d2a55"/><circle cx="64" cy="41" r="5" fill="#2d2a55"/>
-            <circle cx="37.6" cy="39.4" r="1.7" fill="#fff"/><circle cx="65.6" cy="39.4" r="1.7" fill="#fff"/>
-            <path d="M42 47 Q46 53 50 47 Q54 53 58 47" fill="none" stroke="#2d2a55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <ellipse cx="27" cy="50" rx="5" ry="3.6" fill="#ffa3c2"/><ellipse cx="73" cy="50" rx="5" ry="3.6" fill="#ffa3c2"/>
-            <path d="M33 80 C22 73 25 65 30 66 C32 66 33 68 33 69 C33 68 34 66 36 66 C41 65 44 73 33 80 Z" fill="#ff5d8f"/>
-            <path d="M78 58 L83 69 L95 70 L86 78 L89 90 L78 84 L67 90 L70 78 L61 70 L73 69 Z" fill="#ffd23f" stroke="#2d2a55" stroke-width="3.5" stroke-linejoin="round"/>
-          </svg>
-          <span><span class="wb-title">漫畫作品牆</span><span class="wb-sub">上傳漫畫 · 互相按讚</span></span>
-        </a>
+        <span class="gas-pill" id="gasPill"><span class="dot"></span><span id="gasPillText">連接中…</span></span>
+        <nav class="nav">
+          <button class="nav-btn active" data-view="wallView" type="button">作品牆</button>
+          <button class="nav-btn" data-view="gradeView" type="button">成績換算</button>
+          <button class="nav-btn" data-view="teacherView" type="button">老師設定</button>
+          <button class="btn-upload" id="openUpload" type="button">＋ 上傳作品</button>
+        </nav>
       </div>
     </header>
 
-    <div class="wrap">
-      <div class="hero-strip">
-        <div>
-          <h2>歡迎來到漫畫創作闖關！</h2>
-          <p>照著 10 個任務一步步完成：設計主角、做三視圖設定板、設計反派、選畫風和世界、組裝呈現風格、寫腳本，最後讓 AI 幫你把提示詞組好，送出作品。送出前記得點第 10 關「評分標準」，看看老師怎麼評分、先自己檢查一次！</p>
+    <main>
+      <!-- ================= WALL VIEW ================= -->
+      <section class="view active" id="wallView">
+        <div class="hero">
+          <div>
+            <h1>把全班的漫畫，貼上這面牆</h1>
+            <p>一個主題 3 集是基本功（每集 9～12 頁），第 4 集是加分挑戰。點開任何一部作品就能閱讀，別忘了給同學按讚、給星星、留一句鼓勵的評語——你的互評也會算進平時成績喔。</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat s-pink"><b class="num" id="statWorks">0</b><span>部作品</span></div>
+            <div class="stat s-blue"><b class="num" id="statStudents">0</b><span>位作者</span></div>
+            <div class="stat s-yellow"><b class="num" id="statLikes">0</b><span>個讚</span></div>
+            <div class="stat s-green"><b class="num" id="statComments">0</b><span>則評語</span></div>
+          </div>
         </div>
-        <div class="sparkles" aria-hidden="true">
-          <span style="background:var(--pink)">畫</span>
-          <span style="background:var(--blue)">想</span>
-          <span style="background:var(--violet)">創</span>
-          <span style="background:var(--mint)">作</span>
+
+        <div class="filters">
+          <input type="search" id="fSearch" placeholder="搜尋標題、主題或作者姓名…" aria-label="搜尋作品" />
+          <select id="fClass" aria-label="依班級篩選"><option value="">全部班級</option></select>
+          <select id="fTheme" aria-label="依主題篩選"><option value="">全部主題</option></select>
+          <select id="fEp" aria-label="依集數篩選">
+            <option value="">全部集數</option><option value="1">第 1 集</option><option value="2">第 2 集</option>
+            <option value="3">第 3 集</option><option value="4">第 4 集（加分）</option>
+          </select>
+          <select id="fSort" aria-label="排序">
+            <option value="new">最新上傳</option><option value="stars">星星最高</option>
+            <option value="likes">讚數最多</option><option value="comments">評語最多</option>
+          </select>
+          <span class="hint" id="wallHint"></span>
+        </div>
+
+        <div class="wall" id="wall"></div>
+
+        <div class="empty" id="wallEmpty">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="8" y="10" width="48" height="38" rx="6" fill="#E9E2FF" stroke="#2D2A55" stroke-width="3"/>
+            <rect x="15" y="17" width="15" height="24" rx="3" fill="#fff" stroke="#2D2A55" stroke-width="2.5"/>
+            <rect x="34" y="17" width="15" height="11" rx="3" fill="#FFC61A" stroke="#2D2A55" stroke-width="2.5"/>
+            <rect x="34" y="31" width="15" height="10" rx="3" fill="#FFE3EE" stroke="#2D2A55" stroke-width="2.5"/>
+            <path d="M14 54h36" stroke="#2D2A55" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h2 id="emptyTitle">牆上還空空的，來貼第一部作品吧！</h2>
+          <p id="emptyText">按下右上角「＋ 上傳作品」，填好班級、座號、姓名、主題和集數，再把漫畫頁面圖片依序選進來，就可以把你的作品貼上牆，和全班一起欣賞。</p>
+          <button class="btn pink" id="emptyUpload" type="button">＋ 上傳我的作品</button>
+        </div>
+      </section>
+
+      <!-- ================= GRADE VIEW ================= -->
+      <section class="view" id="gradeView">
+        <div class="panel">
+          <h2>平時成績換算（100 分）</h2>
+          <p class="sub">依作品牆上的上傳、星評、按讚與評語紀錄即時換算。老師也可以打開 Google 試算表查看每一筆原始紀錄。</p>
+          <div class="rule-grid">
+            <div class="rule-card c1"><b>完成度 <span class="pts num">60 分</span></b><span>第 1～3 集每集 20 分，每集需 9～12 頁；不足 9 頁時，每少 1 頁扣 1 分。</span></div>
+            <div class="rule-card c2"><b>同學星評 <span class="pts num">25 分</span></b><span>全班給你的平均星星 × 5（平均 4.2 顆星 ＝ 21 分）。</span></div>
+            <div class="rule-card c3"><b>人氣讚 <span class="pts num">10 分</span></b><span>每 1 個讚 0.5 分，最高 10 分。</span></div>
+            <div class="rule-card c4"><b>互評參與 <span class="pts num">5 分</span></b><span>有給同學留下評語就得分，鼓勵大家互相欣賞。</span></div>
+            <div class="rule-card c5"><b>第 4 集加分 <span class="pts num">+10 分</span></b><span>完成第 4 集且滿 9 頁加 10 分；總分以 100 分為上限。</span></div>
+          </div>
+          <h3>成績一覽</h3>
+          <div class="grade-scroll">
+            <table class="grade">
+              <thead>
+                <tr>
+                  <th>班級</th><th>座號</th><th>姓名</th><th>集數進度</th>
+                  <th>完成度<br />/ 60</th><th>星評<br />/ 25</th><th>人氣讚<br />/ 10</th>
+                  <th>互評<br />/ 5</th><th>第 4 集<br />加分</th><th>總分<br />/ 100</th>
+                </tr>
+              </thead>
+              <tbody id="gradeBody"></tbody>
+            </table>
+          </div>
+          <p class="sub" id="gradeEmpty" style="margin-top:.7rem;">目前還沒有作品紀錄，上傳作品後這裡會自動出現每位同學的換算分數。</p>
+          <button class="btn yellow" id="exportCsv" type="button">下載成績 CSV</button>
+        </div>
+      </section>
+
+      <!-- ================= TEACHER VIEW ================= -->
+      <section class="view" id="teacherView">
+        <div class="panel">
+          <h2>老師專區</h2>
+          <p class="sub">這個頁面已經連接好 Google 雲端後台，學生不用做任何設定，打開就能上傳作品、閱讀與互評。</p>
+          <p class="status-line" id="gasStatus">正在連接 Google 後台…</p>
+          <h3>資料在哪裡</h3>
+          <p>作品圖片存放在 Google 雲端硬碟資料夾；作品、評價（按讚與星星）與留言紀錄都寫進 Google 試算表。想查看全班紀錄、或刪除不當留言時，直接打開試算表處理即可。</p>
+          <h3>檢查後台</h3>
+          <p>按下按鈕，會確認後台版本、試算表和雲端硬碟資料夾是否都能使用，並直接說明哪裡需要處理。</p>
+          <p><button class="btn yellow" id="checkGas" type="button">檢查後台</button></p>
+          <p class="status-line" id="checkResult" style="white-space:pre-line;"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      作品牆小提醒：評語請寫下你欣賞的地方或具體建議，不可以留下攻擊同學的文字；老師在試算表後台都看得到紀錄，也可以刪除不當留言。冒名上傳或冒名評分，老師查得到紀錄喔。
+    </footer>
+
+    <!-- ================= UPLOAD MODAL ================= -->
+    <div class="overlay" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="uploadTitle">上傳我的漫畫</h2>
+          <button class="x-btn" data-close="uploadOverlay" type="button" aria-label="關閉">✕</button>
+        </div>
+        <form id="uploadForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="uClass">班級 <span class="req">*</span></label>
+              <input id="uClass" required placeholder="例：六年三班" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="uSeat">座號 <span class="req">*</span></label>
+              <input id="uSeat" required inputmode="numeric" placeholder="例：12" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="uName">姓名 <span class="req">*</span></label>
+              <input id="uName" required placeholder="你的名字" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="uTheme">漫畫主題 <span class="req">*</span></label>
+              <input id="uTheme" required placeholder="例：星光魔法學院" autocomplete="off" />
+              <span class="tip">同一個主題的 3～4 集，請用一模一樣的主題名稱。</span>
+            </div>
+            <div class="field">
+              <label for="uEp">集數 <span class="req">*</span></label>
+              <select id="uEp" required>
+                <option value="1">第 1 集</option>
+                <option value="2">第 2 集</option>
+                <option value="3">第 3 集</option>
+                <option value="4">第 4 集（加分集）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="uEpTitle">這一集的標題 <span class="req">*</span></label>
+              <input id="uEpTitle" required placeholder="例：轉學生與會說話的貓" autocomplete="off" />
+            </div>
+            <div class="field full">
+              <label>漫畫形式 <span class="req">*</span></label>
+              <div class="seg">
+                <label><input type="radio" name="uFormat" value="直式" checked /> 直式（往下滑著讀）</label>
+                <label><input type="radio" name="uFormat" value="橫式" /> 橫式（一頁一頁翻）</label>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="uIntro">作品簡介（一句話介紹）</label>
+              <input id="uIntro" placeholder="例：膽小的魔法新生，靠一本會自己寫字的筆記本拯救學院！" autocomplete="off" />
+              <span class="tip">這句話會顯示在作品牆的卡片上，寫得吸引人，同學就更想點開來看。</span>
+            </div>
+            <div class="field full">
+              <label>漫畫頁面圖片 <span class="req">*</span></label>
+              <div class="drop" id="dropZone" role="button" tabindex="0">
+                點這裡選取圖片，或把圖片拖進來
+                <small>可一次選多張 JPG / PNG，會依檔名排序；第一張就是封面。選錯順序可以用縮圖下的 ← → 調整。</small>
+              </div>
+              <input type="file" id="uFiles" accept="image/*" multiple hidden />
+              <div class="thumbs" id="thumbs"></div>
+              <div class="page-note" id="pageNote">尚未選取頁面（每集標準 9～12 頁）</div>
+            </div>
+          </div>
+          <p class="status-line" id="uploadStatus"></p>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.6rem;">
+            <button class="btn pink" id="submitUpload" type="submit">貼上作品牆</button>
+            <button class="btn ghost" data-close="uploadOverlay" type="button">先不要</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= READER MODAL ================= -->
+    <div class="overlay" id="readerOverlay" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="readerTitle">作品</h2>
+          <button class="x-btn" data-close="readerOverlay" type="button" aria-label="關閉">✕</button>
+        </div>
+        <p class="reader-meta" id="readerMeta"></p>
+        <div id="readerBody"></div>
+        <div class="interact">
+          <div class="interact-row">
+            <button class="btn like-btn" id="readerLike" type="button">♡ 按讚</button>
+            <span style="font-weight:900;">給星星：</span>
+            <span class="rate-stars" id="rateStars"></span>
+            <span id="rateSummary" style="font-weight:800;color:var(--ink-soft);"></span>
+          </div>
+          <div class="id-row">
+            <input id="rClass" placeholder="你的班級" autocomplete="off" aria-label="你的班級" />
+            <input id="rSeat" placeholder="座號" inputmode="numeric" autocomplete="off" aria-label="你的座號" />
+            <input id="rName" placeholder="姓名" autocomplete="off" aria-label="你的姓名" />
+          </div>
+          <p class="tip" style="font-size:.78rem;color:var(--ink-soft);font-weight:600;margin:.1rem 0 .5rem;">按讚、給星星和留評語都要填你的班級／座號／姓名（避免冒名）；同一部作品每人只算一筆星評，重評會更新。</p>
+          <div class="field">
+            <label for="commentText" style="font-weight:900;font-size:.88rem;">留一句評語</label>
+            <textarea id="commentText" placeholder="例：主角的表情畫得超生動！第三頁的分格很有電影感，期待下一集～"></textarea>
+          </div>
+          <button class="btn green" id="submitComment" type="button" style="margin-top:.55rem;">送出評語</button>
+          <p class="status-line" id="readerStatus"></p>
+          <h3 style="margin:.9rem 0 .2rem;font-size:1rem;">同學的評語</h3>
+          <div id="commentList"></div>
         </div>
       </div>
-
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <nav class="steps" id="stepNav" aria-label="創作步驟"></nav>
-
-      <!-- ============ STEP 1: 學生資料 + 主角 ============ -->
-      <section class="panel" data-panel="1">
-        <div class="card">
-          <h2><span class="badge pink">任務 1</span> 先填你的資料</h2>
-          <p class="lead">這三格要自己打字喔！填好之後，最後送出作品時會自動帶入，不用重打。</p>
-          <div class="grid3">
-            <div class="field">
-              <label for="fClass">班級 <span class="req">*</span></label>
-              <input type="text" id="fClass" placeholder="例：六年三班" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="fSeat">座號 <span class="req">*</span></label>
-              <input type="text" id="fSeat" inputmode="numeric" placeholder="例：12" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="fName">姓名 <span class="req">*</span></label>
-              <input type="text" id="fName" placeholder="例：王小明" autocomplete="off" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="fTitle">作品名稱</label>
-            <input type="text" id="fTitle" placeholder="例：星光魔法學院大冒險" autocomplete="off" />
-            <p class="hint">想不到名字沒關係，先寫故事，之後隨時可以回來改。</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2><span class="badge blue">主角設計</span> 設計你的主角</h2>
-          <p class="lead">點一點下面的小標籤可以快速填入，也可以自己打字。右邊（手機是下方）的角色卡會即時跟著變！</p>
-          <div class="grid2">
-            <div>
-              <div class="grid2">
-                <div class="field">
-                  <label for="heroName">主角名字</label>
-                  <input type="text" id="heroName" placeholder="例：小星" />
-                </div>
-                <div class="field">
-                  <label for="heroAge">年齡</label>
-                  <input type="text" id="heroAge" placeholder="例：12 歲" />
-                </div>
-              </div>
-              <div class="field">
-                <label for="heroGender">性別</label>
-                <select id="heroGender">
-                  <option value="">請選擇</option>
-                  <option>女生</option><option>男生</option><option>其他／不設定</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="heroHair">髮型</label>
-                <input type="text" id="heroHair" placeholder="點下方標籤或自己打字" />
-                <div class="chips blue" data-fill="heroHair">
-                  <button type="button" class="chip">俏麗短髮</button>
-                  <button type="button" class="chip">雙馬尾</button>
-                  <button type="button" class="chip">高馬尾</button>
-                  <button type="button" class="chip">波浪長髮</button>
-                  <button type="button" class="chip">帥氣刺蝟頭</button>
-                  <button type="button" class="chip">丸子頭</button>
-                  <button type="button" class="chip">銀色狼尾</button>
-                  <button type="button" class="chip">辮子</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="heroHairColor">髮色</label>
-                <input type="text" id="heroHairColor" placeholder="點下方標籤或自己打字" />
-                <div class="chips blue" data-fill="heroHairColor">
-                  <button type="button" class="chip">櫻花粉</button>
-                  <button type="button" class="chip">天空藍</button>
-                  <button type="button" class="chip">栗子棕</button>
-                  <button type="button" class="chip">烏黑</button>
-                  <button type="button" class="chip">奶金色</button>
-                  <button type="button" class="chip">薄荷綠</button>
-                  <button type="button" class="chip">紫色漸層</button>
-                  <button type="button" class="chip">火焰紅</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="heroEyes">眼睛顏色</label>
-                <input type="text" id="heroEyes" placeholder="點下方標籤或自己打字" />
-                <div class="chips blue" data-fill="heroEyes">
-                  <button type="button" class="chip">琥珀金</button>
-                  <button type="button" class="chip">海水藍</button>
-                  <button type="button" class="chip">紫羅蘭</button>
-                  <button type="button" class="chip">翡翠綠</button>
-                  <button type="button" class="chip">深棕色</button>
-                  <button type="button" class="chip">異色瞳（金＋藍）</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="heroOutfit">服裝</label>
-                <input type="text" id="heroOutfit" placeholder="點下方標籤或自己打字" />
-                <div class="chips blue" data-fill="heroOutfit">
-                  <button type="button" class="chip">魔法學院制服＋短斗篷</button>
-                  <button type="button" class="chip">連帽外套＋牛仔褲</button>
-                  <button type="button" class="chip">武俠長袍</button>
-                  <button type="button" class="chip">太空飛行服</button>
-                  <button type="button" class="chip">運動服＋護腕</button>
-                  <button type="button" class="chip">蓬蓬裙＋小皮鞋</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>個性標籤（可以多選）</label>
-                <div class="chips blue" data-multi="heroTraits">
-                  <button type="button" class="chip">勇敢</button>
-                  <button type="button" class="chip">好奇心旺盛</button>
-                  <button type="button" class="chip">溫柔</button>
-                  <button type="button" class="chip">有點冒失</button>
-                  <button type="button" class="chip">聰明冷靜</button>
-                  <button type="button" class="chip">愛吃</button>
-                  <button type="button" class="chip">害羞</button>
-                  <button type="button" class="chip">熱血</button>
-                  <button type="button" class="chip">愛睡覺</button>
-                  <button type="button" class="chip">重朋友</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="heroPower">特殊能力／絕招</label>
-                <input type="text" id="heroPower" placeholder="例：能召喚星光護盾" />
-              </div>
-              <div class="field">
-                <label for="heroQuote">招牌台詞</label>
-                <input type="text" id="heroQuote" placeholder="例：「交給我吧！」" />
-              </div>
-              <div class="field">
-                <label for="heroWeak">弱點（有弱點的主角更可愛）</label>
-                <input type="text" id="heroWeak" placeholder="例：怕黑、方向感很差" />
-              </div>
-            </div>
-            <div>
-              <div class="char-preview" id="heroPreview"></div>
-              <h3>主角設計圖提示詞</h3>
-              <p class="lead" style="font-size:.9rem">把這段複製到 AI 繪圖工具，就能先畫出主角的設計圖。</p>
-              <textarea class="prompt-box" id="heroPrompt" rows="6" readonly></textarea>
-              <div class="btn-row">
-                <button type="button" class="btn blue" data-copy="heroPrompt">複製主角提示詞</button>
-                <span class="copy-note" data-note="heroPrompt"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="nav-row">
-          <span></span>
-          <button type="button" class="btn primary" data-goto="2">下一關：三視圖設定板 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 2: 三視圖設定板 ============ -->
-      <section class="panel" data-panel="2">
-        <div class="card">
-          <h2><span class="badge violet">任務 2</span> 主角三視圖設定板</h2>
-          <p class="lead">漫畫最怕主角每一頁長得不一樣！「三視圖設定板」就是主角的身分證：先把正面、側面、背面和細節一次定好，之後每一頁都照著它畫，主角就不會走鐘。第 1 關填過的資料已經自動帶進來，你只要補上新欄位。</p>
-
-          <h3>步驟 A：補完主角基本資料</h3>
-          <div class="grid2">
-            <div class="field">
-              <label for="tRealAge">實際年齡</label>
-              <input type="text" id="tRealAge" placeholder="例：3000 歲（精靈）" />
-            </div>
-            <div class="field">
-              <label for="tLookAge">外表年齡</label>
-              <input type="text" id="tLookAge" placeholder="例：看起來約 16 歲" />
-            </div>
-            <div class="field">
-              <label for="tHeight">身高</label>
-              <input type="text" id="tHeight" placeholder="例：152 公分" />
-            </div>
-            <div class="field">
-              <label for="tWeight">體重</label>
-              <input type="text" id="tWeight" placeholder="例：43 公斤" />
-            </div>
-            <div class="field">
-              <label for="tBody">體型</label>
-              <input type="text" id="tBody" placeholder="點下方標籤或自己打字" />
-              <div class="chips" data-fill="tBody">
-                <button type="button" class="chip">嬌小纖細</button>
-                <button type="button" class="chip">標準勻稱</button>
-                <button type="button" class="chip">高挑修長</button>
-                <button type="button" class="chip">結實健壯</button>
-                <button type="button" class="chip">圓潤可愛</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="tRace">種族</label>
-              <input type="text" id="tRace" placeholder="點下方標籤或自己打字" />
-              <div class="chips" data-fill="tRace">
-                <button type="button" class="chip">人類</button>
-                <button type="button" class="chip">精靈</button>
-                <button type="button" class="chip">魔法師</button>
-                <button type="button" class="chip">獸人</button>
-                <button type="button" class="chip">機器人</button>
-                <button type="button" class="chip">妖精</button>
-                <button type="button" class="chip">龍族</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="tFace">臉型與五官</label>
-              <input type="text" id="tFace" placeholder="例：小巧瓜子臉、大眼睛、左眼下有小淚痣" />
-            </div>
-            <div class="field">
-              <label for="tShoes">鞋襪設計</label>
-              <input type="text" id="tShoes" placeholder="點下方標籤或自己打字" />
-              <div class="chips" data-fill="tShoes">
-                <button type="button" class="chip">深紅過膝長靴</button>
-                <button type="button" class="chip">白色運動鞋</button>
-                <button type="button" class="chip">黑色皮鞋＋白襪</button>
-                <button type="button" class="chip">布鞋</button>
-                <button type="button" class="chip">涼鞋</button>
-                <button type="button" class="chip">赤腳</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="tAccessory">隨身配件</label>
-              <input type="text" id="tAccessory" placeholder="例：白色小側背包、玫瑰金手環" />
-            </div>
-            <div class="field">
-              <label for="tSignature">角色辨識特徵（讓人一眼認出他！）</label>
-              <input type="text" id="tSignature" placeholder="例：頭上有一根翹起的呆毛、圍巾永遠不拿下來" />
-            </div>
-            <div class="field" style="grid-column:1 / -1">
-              <label for="tAsym">左右側不對稱特徵（超重要！）</label>
-              <input type="text" id="tAsym" placeholder="例：手環戴在左手、辮子只綁左邊、右臉有疤" />
-              <div class="chips" data-fill="tAsym">
-                <button type="button" class="chip">左手戴手環</button>
-                <button type="button" class="chip">右手戴手環</button>
-                <button type="button" class="chip">只綁左邊辮子</button>
-                <button type="button" class="chip">左右雙辮子</button>
-                <button type="button" class="chip">右臉有小疤</button>
-                <button type="button" class="chip">左耳戴耳環</button>
-                <button type="button" class="chip">沒有不對稱特徵</button>
-              </div>
-              <p class="hint">AI 最容易把左右邊畫反！先寫清楚哪個配件在哪一邊，生成後也要檢查。</p>
-            </div>
-          </div>
-
-          <h3>步驟 B：先看懂設定板的版面</h3>
-          <div class="layout-map" aria-label="三視圖設定板版面示意">
-            <div class="lm-cell lm-main">
-              <b>左側約 60%：全身三視圖</b>
-              <div class="lm-views"><span>正面</span><span>左側 90°</span><span>背面</span></div>
-              <ul>
-                <li>三個視角身高、比例、服裝完全相同</li>
-                <li>自然 A 字站姿，雙臂略微離開身體</li>
-                <li>平視、正交投影，不裁切人物</li>
-              </ul>
-            </div>
-            <div class="lm-cell lm-head">
-              <b>右上：頭部六特寫</b>
-              <ul>
-                <li>正面／左側／右側／45 度側臉</li>
-                <li>左眼特寫、右眼特寫</li>
-              </ul>
-            </div>
-            <div class="lm-cell lm-detail">
-              <b>右下：服裝與細節六特寫</b>
-              <ul>
-                <li>上衣／下身／鞋襪／雙手</li>
-                <li>配件道具／最具辨識度的特徵</li>
-              </ul>
-            </div>
-          </div>
-
-          <h3>步驟 C：確認一致性鎖定清單</h3>
-          <p class="lead" style="font-size:.93rem">設定板會要求 AI 鎖定這 10 項，之後畫任何一頁都不可以變：</p>
-          <ul class="lock-list">
-            <li>角色身分</li><li>臉部五官</li><li>髮型與髮色</li><li>瞳孔顏色</li><li>身體比例</li>
-            <li>服裝設計</li><li>配件位置</li><li>左右側特徵</li><li>角色色彩</li><li>繪畫風格</li>
-          </ul>
-          <p class="lead" style="font-size:.93rem">輸出規格：16:9 橫式、高解析度、純白背景、專業動畫設定板排版、畫面中不出現文字與浮水印。</p>
-
-          <h3>步驟 D：複製你的三視圖提示詞</h3>
-          <p class="lead" style="font-size:.93rem">下面這份提示詞已經自動把你的主角資料代入，複製後貼到 AI 繪圖工具，再附上第 1 關的主角設計圖，生成結果會更一致。</p>
-          <textarea class="prompt-box" id="turnPrompt" rows="14" readonly></textarea>
-          <div class="btn-row">
-            <button type="button" class="btn violet" style="background:var(--violet);border-color:var(--violet-dark);color:#fff;box-shadow:0 4px 0 #c9bcff" data-copy="turnPrompt">複製三視圖提示詞</button>
-            <span class="copy-note" data-note="turnPrompt"></span>
-          </div>
-          <h3>負面提示詞（有些工具可以另外貼）</h3>
-          <textarea class="prompt-box neg" id="negPrompt" rows="4" readonly></textarea>
-          <div class="btn-row">
-            <button type="button" class="btn pink" data-copy="negPrompt">複製負面提示詞</button>
-            <span class="copy-note" data-note="negPrompt"></span>
-          </div>
-
-          <h3>步驟 E：生成後自己檢查這 7 件事</h3>
-          <ul class="check-list">
-            <li>手指數量正確，沒有多或少</li>
-            <li>左右邊特徵沒有被鏡像畫反</li>
-            <li>配件沒有消失或換位置</li>
-            <li>髮色、瞳孔顏色正確</li>
-            <li>三視圖的身高有對齊</li>
-            <li>服裝正面、側面、背面接得起來</li>
-            <li>畫面沒有多餘文字或浮水印</li>
-          </ul>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="1">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="3">下一關：設計反派 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 3: 反派 ============ -->
-      <section class="panel" data-panel="3">
-        <div class="card">
-          <h2><span class="badge pink">任務 3</span> 設計反派</h2>
-          <p class="lead">有魅力的反派，故事才好看！想想他為什麼要做壞事——有理由的反派最讓人印象深刻。</p>
-          <div class="grid2">
-            <div>
-              <div class="grid2">
-                <div class="field">
-                  <label for="vilName">反派名字</label>
-                  <input type="text" id="vilName" placeholder="例：暗影博士" />
-                </div>
-                <div class="field">
-                  <label for="vilRelation">和主角的關係</label>
-                  <input type="text" id="vilRelation" placeholder="點下方標籤或自己打字" />
-                  <div class="chips pink" data-fill="vilRelation">
-                    <button type="button" class="chip">宿敵</button>
-                    <button type="button" class="chip">昔日好友</button>
-                    <button type="button" class="chip">失散的家人</button>
-                    <button type="button" class="chip">神秘陌生人</button>
-                    <button type="button" class="chip">曾經的師父</button>
-                  </div>
-                </div>
-              </div>
-              <div class="field">
-                <label for="vilOrigin">來歷</label>
-                <textarea id="vilOrigin" rows="2" placeholder="例：曾經是學院最優秀的學生，因為一場意外失去一切……"></textarea>
-              </div>
-              <div class="field">
-                <label for="vilLook">外型</label>
-                <input type="text" id="vilLook" placeholder="點下方標籤或自己打字" />
-                <div class="chips pink" data-fill="vilLook">
-                  <button type="button" class="chip">銀白長髮＋紅色眼睛</button>
-                  <button type="button" class="chip">戴著神秘面具</button>
-                  <button type="button" class="chip">高大魁梧、臉上有疤</button>
-                  <button type="button" class="chip">小個子但眼神銳利</button>
-                  <button type="button" class="chip">優雅貴族氣質</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="vilOutfit">服裝</label>
-                <input type="text" id="vilOutfit" placeholder="點下方標籤或自己打字" />
-                <div class="chips pink" data-fill="vilOutfit">
-                  <button type="button" class="chip">黑色長斗篷</button>
-                  <button type="button" class="chip">華麗軍裝</button>
-                  <button type="button" class="chip">暗色魔法袍</button>
-                  <button type="button" class="chip">高科技戰鬥裝甲</button>
-                  <button type="button" class="chip">破舊的實驗袍</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>個性標籤（可以多選）</label>
-                <div class="chips pink" data-multi="vilTraits">
-                  <button type="button" class="chip">冷靜狡猾</button>
-                  <button type="button" class="chip">傲慢</button>
-                  <button type="button" class="chip">瘋狂</button>
-                  <button type="button" class="chip">優雅從容</button>
-                  <button type="button" class="chip">心裡受過傷</button>
-                  <button type="button" class="chip">幽默感十足</button>
-                  <button type="button" class="chip">沉默寡言</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="vilPower">能力／武器</label>
-                <input type="text" id="vilPower" placeholder="例：能操控影子困住對手" />
-              </div>
-              <div class="field">
-                <label for="vilMotive">作惡的動機（他到底想要什麼？）</label>
-                <input type="text" id="vilMotive" placeholder="點下方標籤或自己打字" />
-                <div class="chips pink" data-fill="vilMotive">
-                  <button type="button" class="chip">想統治世界</button>
-                  <button type="button" class="chip">想搶奪傳說寶物</button>
-                  <button type="button" class="chip">想向主角復仇</button>
-                  <button type="button" class="chip">想證明自己最強</button>
-                  <button type="button" class="chip">想找回失去的人</button>
-                  <button type="button" class="chip">被黑暗力量控制</button>
-                </div>
-              </div>
-              <div class="field">
-                <label for="vilQuote">招牌台詞</label>
-                <input type="text" id="vilQuote" placeholder="例：「這座城市，遲早是我的。」" />
-              </div>
-            </div>
-            <div>
-              <div class="char-preview villain" id="vilPreview"></div>
-              <h3>反派設計圖提示詞</h3>
-              <textarea class="prompt-box" id="vilPrompt" rows="6" readonly></textarea>
-              <div class="btn-row">
-                <button type="button" class="btn pink" data-copy="vilPrompt">複製反派提示詞</button>
-                <span class="copy-note" data-note="vilPrompt"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="2">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="4">下一關：選擇畫風 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 4: 畫風 ============ -->
-      <section class="panel" data-panel="4">
-        <div class="card">
-          <h2><span class="badge blue">任務 4</span> 選擇作品畫風</h2>
-          <p class="lead">畫風決定漫畫的「長相」。選一種你最喜歡的，全冊都要統一喔！</p>
-          <div class="opt-grid" id="artGrid"></div>
-          <div class="field" style="margin-top:1rem">
-            <label for="artCustom">或自己描述想要的畫風</label>
-            <input type="text" id="artCustom" placeholder="例：像蠟筆小新一樣簡單可愛的線條" />
-            <p class="hint">填了自訂畫風，就會優先使用你寫的。</p>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="3">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="5">下一關：故事世界 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 5: 故事世界 ============ -->
-      <section class="panel" data-panel="5">
-        <div class="card">
-          <h2><span class="badge mint">任務 5</span> 選擇故事世界</h2>
-          <p class="lead">主角要在哪裡冒險？先選一個世界，再幫故事加上類型和氣氛。</p>
-          <div class="opt-grid" id="worldGrid"></div>
-          <div class="field" style="margin-top:1rem">
-            <label for="worldCustom">或自己描述你的世界</label>
-            <input type="text" id="worldCustom" placeholder="例：漂浮在雲海上的天空島嶼" />
-          </div>
-          <h3>故事類型（可以多選）</h3>
-          <div class="chips" data-multi="genres">
-            <button type="button" class="chip">大冒險</button>
-            <button type="button" class="chip">友情</button>
-            <button type="button" class="chip">解謎推理</button>
-            <button type="button" class="chip">搞笑日常</button>
-            <button type="button" class="chip">熱血比賽</button>
-            <button type="button" class="chip">守護家園</button>
-            <button type="button" class="chip">尋寶</button>
-            <button type="button" class="chip">成長故事</button>
-          </div>
-          <h3>故事氣氛（可以多選）</h3>
-          <div class="chips" data-multi="moods">
-            <button type="button" class="chip">歡樂</button>
-            <button type="button" class="chip">緊張刺激</button>
-            <button type="button" class="chip">溫馨感人</button>
-            <button type="button" class="chip">神秘</button>
-            <button type="button" class="chip">夢幻</button>
-            <button type="button" class="chip">熱血沸騰</button>
-          </div>
-          <div class="field" style="margin-top:1rem">
-            <label for="storyCore">一句話說你的故事（故事核心）</label>
-            <textarea id="storyCore" rows="2" placeholder="例：小星為了找回被偷走的星光，和朋友一起踏上打敗暗影博士的旅程。"></textarea>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="4">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="6">下一關：呈現風格 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 6: 呈現風格組裝器 ============ -->
-      <section class="panel" data-panel="6">
-        <div class="card">
-          <h2><span class="badge orange">任務 6</span> 組裝漫畫呈現風格</h2>
-          <p class="lead">漫畫的「呈現風格」像組樂高一樣可以自己拼！從每個零件選一個，下面的句子會即時組好。選「自訂分格」還可以自己設計分格方式。</p>
-          <div id="assembler"></div>
-          <h3>你組好的呈現風格</h3>
-          <div class="assemble-out" id="assembleOut"></div>
-          <div class="btn-row">
-            <button type="button" class="btn blue" id="btnCopyAssemble">複製這句風格描述</button>
-            <span class="copy-note" id="assembleNote"></span>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="5">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="7">下一關：寫腳本 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 7: 腳本 ============ -->
-      <section class="panel" data-panel="7">
-        <div class="card">
-          <h2><span class="badge violet">任務 7</span> 練習寫腳本</h2>
-          <p class="lead">一頁一頁慢慢寫：先想這頁要分幾格、每格畫什麼，再寫人物說的話。不知道怎麼開始？先寫第 1 頁「主角登場」就對了！可以自由增加或刪除頁數。</p>
-          <div id="pagesWrap"></div>
-          <div class="btn-row">
-            <button type="button" class="btn blue" id="btnAddPage">＋ 新增一頁</button>
-            <span class="save-note">目前共 <b id="pageCount">3</b> 頁</span>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="6">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="8">下一關：提示詞工坊 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 8: 提示詞工坊 ============ -->
-      <section class="panel" data-panel="8">
-        <div class="card">
-          <h2><span class="badge yellow">任務 8</span> AI 提示詞工坊</h2>
-          <p class="lead">系統把你前面填的所有設定，自動組裝成每一頁一條完整提示詞。複製後貼到 AI 繪圖工具，再附上主角三視圖設定板，就能開始畫漫畫了！也可以直接修改框框裡的文字。</p>
-          <div id="workshopWrap"></div>
-          <div class="btn-row">
-            <button type="button" class="btn primary" id="btnCopyAllPrompts">複製全部頁面提示詞</button>
-            <span class="copy-note" id="allPromptsNote"></span>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="7">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="9">最後一關：送出作品 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 9: 送出 ============ -->
-      <section class="panel" data-panel="9">
-        <div class="card">
-          <h2><span class="badge mint">任務 9</span> 送出你的作品！</h2>
-          <p class="lead">先檢查一次你的資料，沒問題就按「送出到 Google 試算表」。送出後，點右上角的「填寫記錄」就能看到自己和同學的作品。</p>
-          <div class="char-preview" id="submitSummary"></div>
-          <div class="btn-row" style="margin-top:1rem">
-            <button type="button" class="btn mint" id="btnSubmit">送出到 Google 試算表</button>
-            <button type="button" class="btn blue" id="btnCsv">匯出 CSV 備份</button>
-            <button type="button" class="btn ghost" id="btnDownload2">下載本頁 HTML 檔</button>
-          </div>
-          <div class="status" id="submitStatus" role="status"></div>
-          <p style="margin:1rem 0 .6rem;font-weight:700">漫畫圖片做好了嗎？到作品牆上傳，和全班一起欣賞、給星星！</p>
-          <div style="display:flex">
-        <a class="wall-btn" href="https://btosichen.github.io/2026-AI-Comic/2026-AI-comic-classwork.html" target="_blank" rel="noopener">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M20 34 L22 9 L42 22 Z M80 34 L78 9 L58 22 Z" fill="#ffd23f" stroke="#2d2a55" stroke-width="4" stroke-linejoin="round"/>
-            <rect x="15" y="20" width="70" height="66" rx="15" fill="#fff" stroke="#2d2a55" stroke-width="4"/>
-            <path d="M17 62 H83 V71 Q83 84 70 84 H30 Q17 84 17 71 Z" fill="#8fd6ff"/>
-            <path d="M17 62 H83 M54 62 L47 84" stroke="#2d2a55" stroke-width="3.5"/>
-            <circle cx="36" cy="41" r="5" fill="#2d2a55"/><circle cx="64" cy="41" r="5" fill="#2d2a55"/>
-            <circle cx="37.6" cy="39.4" r="1.7" fill="#fff"/><circle cx="65.6" cy="39.4" r="1.7" fill="#fff"/>
-            <path d="M42 47 Q46 53 50 47 Q54 53 58 47" fill="none" stroke="#2d2a55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <ellipse cx="27" cy="50" rx="5" ry="3.6" fill="#ffa3c2"/><ellipse cx="73" cy="50" rx="5" ry="3.6" fill="#ffa3c2"/>
-            <path d="M33 80 C22 73 25 65 30 66 C32 66 33 68 33 69 C33 68 34 66 36 66 C41 65 44 73 33 80 Z" fill="#ff5d8f"/>
-            <path d="M78 58 L83 69 L95 70 L86 78 L89 90 L78 84 L67 90 L70 78 L61 70 L73 69 Z" fill="#ffd23f" stroke="#2d2a55" stroke-width="3.5" stroke-linejoin="round"/>
-          </svg>
-          <span><span class="wb-title">漫畫作品牆</span><span class="wb-sub">去上傳我的漫畫</span></span>
-        </a>
-          </div>
-          <p class="hint" style="margin-top:.9rem">小提醒：填寫內容會自動存成草稿在這台裝置的瀏覽器裡，關掉網頁下次打開還在；換一台裝置就不會跟過去喔。</p>
-          <div class="btn-row">
-            <button type="button" class="btn ghost" id="btnClearDraft">清除草稿，重新開始</button>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="8">← 上一關</button>
-          <button type="button" class="btn primary" data-goto="10">下一關：評分標準 →</button>
-        </div>
-      </section>
-
-      <!-- ============ STEP 10: 評分標準 ============ -->
-      <section class="panel" data-panel="10">
-        <div class="card">
-          <h2><span class="badge violet">任務 10</span> 評分標準 — 老師這樣評分</h2>
-          <p class="lead">這頁就是老師的評量指標，總分 100 分。創作時隨時回來看，送出前用最下面的「自評清單」自己先檢查一次，分數自然會更高！</p>
-
-          <div class="rubric-total">
-            <div class="big-score">100 <small>分總分</small></div>
-            <div style="flex:1;min-width:220px">
-              <b>配分重點：</b>角色設計 20 分、三視圖與一致性 20 分、世界觀與風格 10 分、腳本與故事 20 分、漫畫呈現技巧 10 分、提示詞運用 15 分、完成度與態度 5 分，合計 100 分。下面把每一項拆開說明。
-            </div>
-          </div>
-
-          <div class="rubric-grid">
-            <article class="rubric-card">
-              <header><h3>1. 角色設計<br><small style="color:var(--ink-soft);font-weight:700">主角 ＋ 反派</small></h3><span class="score-badge c1">20 分</span></header>
-              <div class="score-bar"><i style="width:20%;background:var(--blue)"></i></div>
-              <ul>
-                <li>主角外型、個性、能力、弱點設定完整，有辨識度，一眼就記得住</li>
-                <li>反派有明確的動機和目的，不是為了壞而壞</li>
-                <li>主角與反派之間有衝突關係或對比（例如宿敵、昔日好友）</li>
-              </ul>
-              <div class="rubric-tip tip-blue">自評：把主角和反派的角色卡遮住名字，同學還能分得出誰是誰嗎？</div>
-            </article>
-
-            <article class="rubric-card">
-              <header><h3>2. 三視圖與角色一致性</h3><span class="score-badge c2">20 分</span></header>
-              <div class="score-bar"><i style="width:20%;background:var(--violet)"></i></div>
-              <ul>
-                <li>有完成三視圖設定板（正面／側面／背面 ＋ 頭部與服裝細節）</li>
-                <li>漫畫每一頁的主角長相、髮型、服裝、配件都一致，沒有變臉</li>
-                <li>左右邊沒有畫反（手環、辮子、疤痕在哪一邊都正確）</li>
-              </ul>
-              <div class="rubric-tip tip-violet">自評：把每一頁的主角並排看，像同一個人嗎？配件有沒有消失？</div>
-            </article>
-
-            <article class="rubric-card">
-              <header><h3>3. 世界觀與風格</h3><span class="score-badge c3">10 分</span></header>
-              <div class="score-bar"><i style="width:10%;background:var(--mint)"></i></div>
-              <ul>
-                <li>背景的時代、地點、氛圍交代清楚，讀者知道故事發生在哪裡</li>
-                <li>畫風選擇與故事內容搭配（例如搞笑故事配嚴肅寫實風就不搭）</li>
-                <li>全冊畫風統一，沒有一頁一個樣</li>
-              </ul>
-              <div class="rubric-tip tip-mint">自評：只看第一頁，讀者能猜到這是什麼世界、什麼氣氛嗎？</div>
-            </article>
-
-            <article class="rubric-card">
-              <header><h3>4. 腳本與故事結構</h3><span class="score-badge c4">20 分</span></header>
-              <div class="score-bar"><i style="width:20%;background:var(--pink)"></i></div>
-              <ul>
-                <li>故事有起承轉合，開頭有吸引力、結局有收尾，不是突然結束</li>
-                <li>每頁分格安排合理，畫面描述寫得具體清楚</li>
-                <li>對白符合角色個性，旁白不重複畫面已經演的內容</li>
-              </ul>
-              <div class="rubric-tip tip-pink">自評：把故事用三句話講給同學聽——開頭、衝突、結局，講得完整嗎？</div>
-            </article>
-
-            <article class="rubric-card">
-              <header><h3>5. 漫畫呈現技巧</h3><span class="score-badge c5">10 分</span></header>
-              <div class="score-bar"><i style="width:10%;background:var(--orange)"></i></div>
-              <ul>
-                <li>分格有變化（動態分格、大小格對比），不是每頁都方方正正</li>
-                <li>有照自己在第 6 關設計的呈現風格組合來做（版式／對話框／擬聲字）</li>
-                <li>擬聲字用在關鍵動作上，不濫用</li>
-              </ul>
-              <div class="rubric-tip tip-orange">自評：翻一翻你的漫畫，每一頁的分格長得都一樣嗎？</div>
-            </article>
-
-            <article class="rubric-card">
-              <header><h3>6. 提示詞運用</h3><span class="score-badge c6">15 分</span></header>
-              <div class="score-bar"><i style="width:15%;background:var(--yellow)"></i></div>
-              <ul>
-                <li>提示詞有把角色設定、畫風、場景寫進去，不是只寫一句話</li>
-                <li>有使用負面提示詞排除錯誤（多手指、變臉、浮水印等）</li>
-                <li>生成結果不理想時，有嘗試修改提示詞再重生，而不是直接交最差的那張</li>
-              </ul>
-              <div class="rubric-tip tip-yellow">自評：你的提示詞裡，有寫清楚主角長相、穿著和場景嗎？</div>
-            </article>
-
-            <article class="rubric-card" style="grid-column:1 / -1">
-              <header><h3>7. 完成度與態度</h3><span class="score-badge c7">5 分</span></header>
-              <div class="score-bar"><i style="width:5%;background:#64748b"></i></div>
-              <ul>
-                <li>頁數和內容完整繳交，班級、座號、姓名和各欄位資料填寫齊全</li>
-                <li>有檢查成品（手指、文字、左右方向），發現錯誤有修正</li>
-              </ul>
-              <div class="rubric-tip tip-slate">自評：送出前再看最後一遍——有沒有錯字、缺頁或空白欄位？</div>
-            </article>
-          </div>
-
-          <div class="self-check">
-            <h3>✅ 送出前自評清單（自己先打勾檢查）</h3>
-            <ul class="check-list">
-              <li>主角和反派設定都填完整</li>
-              <li>三視圖設定板已完成並複製使用</li>
-              <li>每一頁主角長相、服裝、配件一致</li>
-              <li>左右邊特徵沒有畫反</li>
-              <li>故事有開頭、衝突和結局</li>
-              <li>對白像角色會說的話</li>
-              <li>分格有變化，不是每頁都一樣</li>
-              <li>提示詞有寫角色＋畫風＋場景</li>
-              <li>有使用負面提示詞</li>
-              <li>成品的手指、文字都檢查過</li>
-            </ul>
-            <p class="lead" style="font-size:.93rem;margin-bottom:0">全部都檢查過了，就回到第 9 關按「送出到 Google 試算表」交作品吧！想看自己和同學的作品，點右上角的「填寫記錄」。</p>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="9">← 回到送出作品</button>
-          <button type="button" class="btn mint" data-goto="1">回到第 1 關再檢查一次</button>
-        </div>
-      </section>
-
-      <details class="teacher">
-        <summary>老師專區：Google 試算表串接說明與 GAS 程式碼</summary>
-        <p>本頁已內建串接：學生按「送出到 Google 試算表」時，資料會直接送到老師的 Apps Script 端點，並寫入試算表。設定步驟（只需做一次）：</p>
-        <ol class="mini-list">
-          <li>打開 Google 試算表 → 擴充功能 → Apps Script，把下方程式碼整段貼上。</li>
-          <li>部署 → 新增部署 → 類型選「網頁應用程式」，執行身分選「我」，存取權選「任何人」。</li>
-          <li>把部署產生的網址寫回本頁原始碼最上方的 GAS_URL（本頁已填入老師提供的網址）。</li>
-          <li>試算表共用請設為「知道連結的人可以檢視」，學生點右上角「填寫記錄」即可查看全班作品。</li>
-          <li>部署後用瀏覽器打開該網址，看到「OK：AI漫畫創作教室 GAS 已啟動」代表 GAS 正常運作。</li>
-        </ol>
-        <pre id="gasCode">// ===== AI漫畫創作教室：Google 試算表接收程式（完整版）=====
-const SHEET_NAME = '學生作品';
-const HEADERS = ['繳交時間','班級','座號','姓名','作品名稱',
-  '主角設定','反派設定','畫風','故事世界','呈現風格',
-  '三視圖提示詞','腳本','提示詞'];
-
-// 第一次使用時可手動執行一次，先把工作表和表頭建好
-function setup() { getSheet_(); }
-
-// 部署完成後，用瀏覽器打開網頁應用程式網址，
-// 看到這行字就代表 GAS 有在運作
-function doGet() {
-  return ContentService
-    .createTextOutput('OK：AI漫畫創作教室 GAS 已啟動')
-    .setMimeType(ContentService.MimeType.TEXT);
-}
-
-// 網頁送出作品時會呼叫這支
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000); // 避免全班同時送出時寫入衝突
-  try {
-    const d = JSON.parse(e.postData.contents);
-    getSheet_().appendRow([
-      new Date(),
-      d.className   || '',
-      d.seatNo      || '',
-      d.studentName || '',
-      d.workTitle   || '',
-      d.hero        || '',
-      d.villain     || '',
-      d.artStyle    || '',
-      d.background  || '',
-      d.layoutStyle || '',
-      d.turnaroundPrompt || '',
-      d.script      || '',
-      d.prompts     || ''
-    ]);
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet.setFrozenRows(1);
-  }
-  return sheet;
-}</pre>
-        <div class="btn-row">
-          <button type="button" class="btn blue" id="btnCopyGas">複製 GAS 程式碼</button>
-          <span class="copy-note" id="gasNote"></span>
-        </div>
-      </details>
-
-      <p class="foot-note">AI 漫畫創作教室 ・ 寫好腳本、組好提示詞，就可以去 AI 繪圖工具把你的漫畫畫出來囉！</p>
     </div>
+
+    <div class="toast" id="toast"></div>
+
 
     <script>
     (function(){
-      "use strict";
-      /* ====== 老師已設定的串接網址 ====== */
-      var GAS_URL = "https://script.google.com/macros/s/AKfycby_gM09HkX6licAOkWHsDMfa76viRbRtQh5DCYl8dZoHypwBtFI-DcpibWIPpQQXanJ/exec";
-      var DRAFT_KEY = "aiMangaClassroomDraftV1";
-
-      var ART_STYLES = [
-        {name:"日系動畫電影水彩風", desc:"像動畫電影一樣，背景用水彩細膩描繪，光線柔和", en:"anime movie style, watercolor background, soft cinematic light"},
-        {name:"少年漫畫熱血風", desc:"線條有力、動作誇張，充滿速度線和衝擊感", en:"shonen manga style, dynamic action, bold ink lines, speed lines"},
-        {name:"少女漫畫唯美風", desc:"閃亮亮的眼睛、花朵和星星網點，畫面夢幻", en:"shojo manga style, sparkles, floral screentone, dreamy pastel"},
-        {name:"賽博龐克科幻風", desc:"霓虹燈、未來都市、高科技裝備，酷炫十足", en:"cyberpunk style, neon lights, futuristic city, high-tech"},
-        {name:"中國水墨風", desc:"用毛筆和墨色暈染，留白很多，很有詩意", en:"Chinese ink wash painting style, elegant brush strokes"},
-        {name:"歐美漫畫風", desc:"色彩鮮明濃烈、肌肉線條明顯，像超級英雄漫畫", en:"American comic book style, halftone dots, bold colors"},
-        {name:"Q版可愛風", desc:"頭大身體小，圓滾滾的超級可愛", en:"chibi style, super deformed, cute proportions"},
-        {name:"寫實電影感", desc:"像真人電影劇照一樣逼真，光影戲劇化", en:"cinematic realism, dramatic lighting, film still"},
-        {name:"復古昭和風", desc:"早期日本漫畫的味道，印刷質感懷舊", en:"retro Showa manga style, vintage print texture"},
-        {name:"像素遊戲風", desc:"像電玩遊戲一格一格的像素畫面", en:"pixel art, 16-bit retro game style"},
-        {name:"韓系條漫風", desc:"線條乾淨、上色柔和，手機條漫的感覺", en:"Korean webtoon style, clean lines, soft cel shading"},
-        {name:"繪本童話風", desc:"像故事繪本一樣溫暖，有手繪的質感", en:"picture book illustration, storybook style, warm texture"}
-      ];
-      var WORLDS = [
-        {name:"現代校園", desc:"教室、操場和放學路上的日常與小冒險"},
-        {name:"古代江湖", desc:"客棧、山林、武林高手和俠客的世界"},
-        {name:"魔法學院", desc:"學咒語、養魔寵，和同學一起修練魔法"},
-        {name:"未來都市", desc:"飛行車、機器人和高樓林立的 2150 年"},
-        {name:"太空冒險", desc:"駕駛太空船，在星球之間旅行探險"},
-        {name:"海底王國", desc:"人魚、珊瑚城堡和深海寶藏"},
-        {name:"恐龍荒島", desc:"流落荒島，身邊全是巨大的恐龍"},
-        {name:"妖怪小鎮", desc:"住著各種可愛妖怪的神秘小鎮"},
-        {name:"甜點王國", desc:"房子是餅乾做的，河流是巧克力"},
-        {name:"末日廢墟", desc:"文明消失後，在廢墟中尋找希望"}
-      ];
-      var SEGMENTS = [
-        {key:"format", label:"① 版面方向", options:["直式漫畫分鏡","橫式漫畫分鏡","傳統頁漫分鏡","正方形漫畫分鏡"]},
-        {key:"panels", label:"② 分格方式", options:["3～5格動態分格","規則方格分格","一頁一大格","四格漫畫","自訂分格"]},
-        {key:"bubble", label:"③ 對話框樣式", options:["圓角彩色對話框","傳統白色對話框","手寫塗鴉風對話框","無框旁白式對話"]},
-        {key:"sfx", label:"④ 擬聲字", options:["少量漫畫擬聲字","豐富誇張擬聲字","完全不用擬聲字"]},
-        {key:"color", label:"⑤ 色彩", options:["全彩鮮明","柔和粉彩","黑白網點","復古色調"]},
-        {key:"ratio", label:"⑥ 頁面比例", options:["9:16 直式","16:9 橫式","1:1 正方形","4:3 傳統"]}
-      ];
-      var NEG_PROMPT = "角色不一致、五官變形、髮型改變、髮色錯誤、瞳孔顏色錯誤、服裝變形、服裝顏色改變、配件消失、左右側特徵顛倒、鏡像錯誤、多餘手指、缺少手指、兩隻左手、兩隻右手、多餘肢體、人體結構錯誤、身體比例不合理、人物裁切、誇張透視、模糊線條、低解析度、3D渲染、真人攝影、浮水印、文字、複雜背景";
-      var STEP_NAMES = ["學生資料・主角","三視圖設定板","設計反派","畫風","故事世界","呈現風格","寫腳本","提示詞工坊","送出作品","評分標準"];
+      'use strict';
+      var $ = function(id){ return document.getElementById(id); };
+      var GAS_KEY = 'mangaWallGasUrl';
+      var HARDCODED_GAS_URL = 'https://script.google.com/macros/s/AKfycbxwUvCzVhKKS0_z0aT7vlECi7TUm21xCxXEIIHcX5RYVfzfWRhs21uzXT4w0CxX2asUAw/exec';
+      var ID_KEY = 'mangaWallIdentity';
 
       var state = {
-        step: 1,
-        student: {className:"", seatNo:"", name:"", title:""},
-        hero: {name:"", age:"", gender:"", hair:"", hairColor:"", eyes:"", outfit:"", traits:[], power:"", quote:"", weak:""},
-        turn: {realAge:"", lookAge:"", height:"", weight:"", body:"", race:"", face:"", shoes:"", accessory:"", signature:"", asym:""},
-        villain: {name:"", relation:"", origin:"", look:"", outfit:"", traits:[], power:"", motive:"", quote:""},
-        art: "", artCustom: "",
-        world: "", worldCustom: "", genres: [], moods: [], storyCore: "",
-        layout: {format:"直式漫畫分鏡", panels:"3～5格動態分格", bubble:"圓角彩色對話框", sfx:"少量漫畫擬聲字", color:"全彩鮮明", ratio:"9:16 直式", panelsCustom:""},
-        pages: [blankPage(), blankPage(), blankPage()],
-        pagePrompts: {}
+        gasUrl: '',
+        backendVersion: null, // null = 還沒連上
+        loadError: '',
+        works: [],      // {id,className,seatNo,name,theme,episode,epTitle,format,intro,pageCount,pages:[url],createdAt}
+        ratings: [],    // {workId,className,seatNo,name,like,stars}
+        comments: [],   // {workId,className,seatNo,name,text,createdAt}
+        uploadPages: [],// {url(objectURL), file}
+        readerWork: null,
+        readerPage: 0
       };
-      function blankPage(){ return {layout:"", scene:"", dialogue:"", narration:"", sfx:""}; }
-      function $(id){ return document.getElementById(id); }
-      function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-      function val(v, fallback){ v = (v||"").trim(); return v ? v : (fallback||"（未填寫）"); }
 
-      /* ---------- 草稿 ---------- */
-      var saveTimer = null;
-      function saveDraft(){
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(function(){
-          try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); }catch(e){}
-        }, 350);
-      }
-      function loadDraft(){
-        try{
-          var raw = localStorage.getItem(DRAFT_KEY);
-          if(!raw) return;
-          var d = JSON.parse(raw);
-          ["student","hero","turn","villain","layout"].forEach(function(k){ if(d[k]) Object.assign(state[k], d[k]); });
-          if(typeof d.art === "string") state.art = d.art;
-          if(typeof d.artCustom === "string") state.artCustom = d.artCustom;
-          if(typeof d.world === "string") state.world = d.world;
-          if(typeof d.worldCustom === "string") state.worldCustom = d.worldCustom;
-          if(Array.isArray(d.genres)) state.genres = d.genres;
-          if(Array.isArray(d.moods)) state.moods = d.moods;
-          if(typeof d.storyCore === "string") state.storyCore = d.storyCore;
-          if(Array.isArray(d.pages) && d.pages.length) state.pages = d.pages;
-          if(d.pagePrompts) state.pagePrompts = d.pagePrompts;
-        }catch(e){}
-      }
+      state.gasUrl = HARDCODED_GAS_URL;
 
-      /* ---------- 步驟導覽 ---------- */
-      var nav = $("stepNav");
-      STEP_NAMES.forEach(function(name, i){
-        var b = document.createElement("button");
-        b.type = "button"; b.className = "step-pill"; b.dataset.step = i+1;
-        b.innerHTML = '<span class="num">' + (i+1) + '</span>' + esc(name);
-        b.addEventListener("click", function(){ gotoStep(i+1); });
-        nav.appendChild(b);
-      });
-      function gotoStep(n){
-        state.step = n;
-        document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("show", +p.dataset.panel === n); });
-        nav.querySelectorAll(".step-pill").forEach(function(p){
-          var s = +p.dataset.step;
-          p.classList.toggle("active", s === n);
-          p.classList.toggle("done", s < n);
+      /* ---------- helpers ---------- */
+      function esc(s){
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
         });
-        $("progressFill").style.width = (n / STEP_NAMES.length * 100) + "%";
-        if(n === 8) renderWorkshop();
-        if(n === 9) renderSummary();
-        window.scrollTo({top:0, behavior:"smooth"});
-        saveDraft();
       }
-      document.querySelectorAll("[data-goto]").forEach(function(b){
-        b.addEventListener("click", function(){ gotoStep(+b.dataset.goto); });
-      });
-
-      /* ---------- 表單綁定 ---------- */
-      function bindText(id, obj, key, after){
-        var el = $(id);
-        el.value = obj[key] || "";
-        el.addEventListener("input", function(){ obj[key] = el.value; if(after) after(); saveDraft(); });
-        el.addEventListener("change", function(){ obj[key] = el.value; if(after) after(); saveDraft(); });
+      function toast(msg){
+        var t = $('toast'); t.textContent = msg; t.classList.add('show');
+        clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 2600);
       }
-      /* 填入型標籤：點了把文字放進輸入框 */
-      document.querySelectorAll("[data-fill]").forEach(function(group){
-        var input = $(group.dataset.fill);
-        group.querySelectorAll(".chip").forEach(function(chip){
-          chip.addEventListener("click", function(){
-            input.value = chip.textContent.trim();
-            input.dispatchEvent(new Event("input", {bubbles:true}));
-            input.focus();
-          });
+      function identity(){
+        try { return JSON.parse(localStorage.getItem(ID_KEY) || '{}'); } catch(e){ return {}; }
+      }
+      function saveIdentity(id){
+        try { localStorage.setItem(ID_KEY, JSON.stringify(id)); } catch(e){}
+      }
+      function normSeat(s){ return String(s == null ? '' : s).trim().replace(/號$/, '').trim().replace(/^0+(?=\d)/, ''); }
+      function keyOf(c, s, n){ return String(c||'').trim() + '|' + normSeat(s) + '|' + String(n||'').trim(); }
+      function studentKey(w){ return keyOf(w.className, w.seatNo, w.name); }
+      function workStats(workId){
+        var likes = 0, starSum = 0, starCount = 0;
+        state.ratings.forEach(function(r){
+          if (r.workId !== workId) return;
+          if (r.like) likes++;
+          if (r.stars > 0){ starSum += r.stars; starCount++; }
         });
-      });
-      /* 多選標籤 */
-      function bindMulti(groupName, arr, after){
-        var group = document.querySelector('[data-multi="' + groupName + '"]');
-        if(!group) return;
-        function paint(){
-          group.querySelectorAll(".chip").forEach(function(c){
-            c.classList.toggle("on", arr.indexOf(c.textContent.trim()) >= 0);
-          });
+        var cCount = state.comments.filter(function(c){ return c.workId === workId; }).length;
+        return { likes: likes, avg: starCount ? starSum / starCount : 0, starCount: starCount, comments: cCount };
+      }
+      function myRating(workId){
+        var id = identity();
+        var k = keyOf(id.className, id.seatNo, id.name);
+        if (k === '||') return null;
+        for (var i = 0; i < state.ratings.length; i++){
+          var r = state.ratings[i];
+          if (r.workId === workId && keyOf(r.className, r.seatNo, r.name) === k) return r;
         }
-        group.querySelectorAll(".chip").forEach(function(chip){
-          chip.addEventListener("click", function(){
-            var t = chip.textContent.trim(), i = arr.indexOf(t);
-            if(i >= 0) arr.splice(i,1); else arr.push(t);
-            paint(); if(after) after(); saveDraft();
-          });
-        });
-        paint();
+        return null;
+      }
+      function starStr(avg){
+        var full = Math.round(avg);
+        var s = '';
+        for (var i = 1; i <= 5; i++) s += '<span class="' + (i <= full ? '' : 'dim') + '">★</span>';
+        return s;
       }
 
-      /* ---------- 複製 ---------- */
-      function copyText(text, noteEl){
-        function done(){ if(noteEl){ noteEl.textContent = "已複製！"; setTimeout(function(){ noteEl.textContent = ""; }, 2200); } }
-        if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
-        } else fallback();
-        function fallback(){
-          var ta = document.createElement("textarea");
-          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-          document.body.appendChild(ta); ta.select();
-          try{ document.execCommand("copy"); }catch(e){}
-          document.body.removeChild(ta); done();
+      /* ---------- GAS sync ---------- */
+      var BACKEND_VERSION = 3;
+      var OLD_BACKEND_MSG = 'Google 後台還是舊版程式，請老師在 Apps Script 貼上新版程式，並部署「新版本」。';
+      var pendingWrites = 0;
+
+      function gasError(msg, retry){ var e = new Error(msg); e.retry = !!retry; return e; }
+      function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+      // 讀取後台真正的回覆；失敗時一定會丟出看得懂的錯誤
+      function gasFetch(url, options){
+        return fetch(url, options).catch(function(){
+          throw gasError('連不上 Google 後台。請檢查網路；如果全班都這樣，請老師確認部署的存取權是「任何人」。', true);
+        }).then(function(r){ return r.text(); }).then(function(text){
+          var data;
+          try { data = JSON.parse(text); }
+          catch(e){ throw gasError('Google 後台沒有正常回應。請老師到「老師設定」按「檢查後台」。', true); }
+          if (!data || data.ok === false) throw gasError((data && data.error) || '後台發生未知錯誤', data && data.retry);
+          return data;
+        });
+      }
+      // text/plain 不會觸發瀏覽器的 CORS 預檢，才讀得到 Apps Script 的回覆
+      function gasPost(payload){
+        pendingWrites++;
+        return gasFetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).finally(function(){ pendingWrites--; });
+      }
+      // 只用在重送也不會重複記錄的動作
+      function gasPostRetry(payload, tries){
+        return gasPost(payload).catch(function(err){
+          if (!err.retry || tries <= 1) throw err;
+          return wait(1500 + Math.random() * 2500).then(function(){ return gasPostRetry(payload, tries - 1); });
+        });
+      }
+      function loadFromGas(){
+        return gasFetch(state.gasUrl, { cache: 'no-store' }).then(function(data){
+          // 讀取期間若有人按讚或留言，這份資料已過時，下次再更新
+          if (pendingWrites === 0){
+            state.works = data.works || [];
+            state.ratings = data.ratings || [];
+            state.comments = data.comments || [];
+          }
+          state.backendVersion = data.version || 0;
+          state.loadError = '';
+          return true;
+        }).catch(function(err){
+          state.loadError = err.message;
+          return false;
+        });
+      }
+      function refreshAll(){
+        renderWall(); renderGrades(); updateGasPill();
+      }
+
+      /* ---------- views ---------- */
+      document.querySelectorAll('.nav-btn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+          $(btn.getAttribute('data-view')).classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      function showView(id){
+        document.querySelectorAll('.nav-btn').forEach(function(b){
+          b.classList.toggle('active', b.getAttribute('data-view') === id);
+        });
+        document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+        $(id).classList.add('active');
+      }
+
+      /* ---------- wall ---------- */
+      function updateGasPill(){
+        var on = state.backendVersion !== null && !state.loadError;
+        $('gasPill').classList.toggle('on', on);
+        $('gasPillText').textContent = on ? '已連接 Google 後台' : (state.loadError ? '連不上後台' : '連接中…');
+      }
+      function fillFilterOptions(){
+        var classes = {}, themes = {};
+        state.works.forEach(function(w){ classes[w.className] = 1; themes[w.theme] = 1; });
+        var fc = $('fClass'), ft = $('fTheme');
+        var cv = fc.value, tv = ft.value;
+        fc.innerHTML = '<option value="">全部班級</option>' + Object.keys(classes).sort().map(function(c){ return '<option>' + esc(c) + '</option>'; }).join('');
+        ft.innerHTML = '<option value="">全部主題</option>' + Object.keys(themes).sort().map(function(c){ return '<option>' + esc(c) + '</option>'; }).join('');
+        fc.value = cv; ft.value = tv;
+      }
+      function renderWall(){
+        fillFilterOptions();
+        var q = $('fSearch').value.trim().toLowerCase();
+        var fc = $('fClass').value, ft = $('fTheme').value, fe = $('fEp').value, sort = $('fSort').value;
+        var list = state.works.filter(function(w){
+          if (fc && w.className !== fc) return false;
+          if (ft && w.theme !== ft) return false;
+          if (fe && String(w.episode) !== fe) return false;
+          if (q){
+            var hay = (w.epTitle + ' ' + w.theme + ' ' + w.name + ' ' + w.intro).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+        list.sort(function(a, b){
+          var sa = workStats(a.id), sb = workStats(b.id);
+          if (sort === 'stars') return sb.avg - sa.avg;
+          if (sort === 'likes') return sb.likes - sa.likes;
+          if (sort === 'comments') return sb.comments - sa.comments;
+          return String(b.createdAt).localeCompare(String(a.createdAt));
+        });
+
+        // stats
+        var students = {};
+        state.works.forEach(function(w){ students[studentKey(w)] = 1; });
+        var totalLikes = 0;
+        state.ratings.forEach(function(r){ if (r.like) totalLikes++; });
+        $('statWorks').textContent = state.works.length;
+        $('statStudents').textContent = Object.keys(students).length;
+        $('statLikes').textContent = totalLikes;
+        $('statComments').textContent = state.comments.length;
+
+        var wall = $('wall');
+        if (!list.length){
+          wall.innerHTML = '';
+          $('wallEmpty').style.display = state.works.length ? 'none' : 'block';
+          if (state.works.length){
+            $('wallEmpty').style.display = 'block';
+            $('emptyTitle').textContent = '沒有符合條件的作品';
+            $('emptyText').textContent = '換個關鍵字或把篩選條件清掉，再找找看。';
+          } else {
+            $('emptyTitle').textContent = '牆上還空空的，來貼第一部作品吧！';
+            $('emptyText').textContent = '按下右上角「＋ 上傳作品」，填好班級、座號、姓名、主題和集數，再把漫畫頁面圖片依序選進來，就可以把你的作品貼上牆，和全班一起欣賞。';
+          }
+        } else {
+          $('wallEmpty').style.display = 'none';
+          wall.innerHTML = list.map(function(w){
+            var st = workStats(w.id);
+            var mine = myRating(w.id);
+            var cover = w.pages && w.pages.length
+              ? '<img src="' + esc(w.pages[0].replace('sz=w1600', 'sz=w800')) + '" referrerpolicy="no-referrer" alt="' + esc(w.epTitle) + ' 封面" loading="lazy" />'
+              : '<span aria-hidden="true">🖼️</span>';
+            return '<article class="work-card">' +
+              '<div class="work-cover' + (w.pages && w.pages.length ? '' : ' noimg') + '" data-read="' + esc(w.id) + '">' + cover +
+                '<span class="badge ' + (Number(w.episode) === 4 ? 'badge-bonus' : 'badge-ep') + '">第 ' + esc(w.episode) + ' 集' + (Number(w.episode) === 4 ? ' · 加分' : '') + '</span>' +
+                '<span class="badge badge-fmt">' + esc(w.format) + ' · ' + esc(w.pageCount) + ' 頁</span>' +
+              '</div>' +
+              '<div class="work-body">' +
+                '<div class="work-theme">' + esc(w.theme) + '</div>' +
+                '<div class="work-title">' + esc(w.epTitle) + '</div>' +
+                '<div class="work-author">' + esc(w.className) + ' · ' + esc(w.seatNo) + ' 號 · ' + esc(w.name) + '</div>' +
+                (w.intro ? '<p class="work-intro">' + esc(w.intro) + '</p>' : '') +
+                '<div class="work-meta">' +
+                  '<span class="stars-view">' + starStr(st.avg) + '</span>' +
+                  '<span>' + (st.starCount ? st.avg.toFixed(1) + '（' + st.starCount + ' 人評）' : '還沒人評分') + '</span>' +
+                  '<span>♥ ' + st.likes + '</span><span>💬 ' + st.comments + '</span>' +
+                '</div>' +
+                '<div class="work-actions">' +
+                  '<button class="btn primary" type="button" data-read="' + esc(w.id) + '">開始閱讀</button>' +
+                  '<button class="btn like-btn' + (mine && mine.like ? ' liked' : '') + '" type="button" data-like="' + esc(w.id) + '">' + (mine && mine.like ? '♥ 已按讚' : '♡ 按讚') + '</button>' +
+                '</div>' +
+              '</div></article>';
+          }).join('');
         }
-      }
-      document.querySelectorAll("[data-copy]").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          var target = $(btn.dataset.copy);
-          copyText(target.value, document.querySelector('[data-note="' + btn.dataset.copy + '"]'));
+        $('wallHint').textContent = state.loadError || '全班看到的是同一面牆，每分鐘自動更新。';
+        wall.querySelectorAll('[data-read]').forEach(function(el){
+          el.addEventListener('click', function(){ openReader(el.getAttribute('data-read')); });
         });
+        wall.querySelectorAll('[data-like]').forEach(function(el){
+          el.addEventListener('click', function(){ toggleLike(el.getAttribute('data-like')); });
+        });
+      }
+      ['fSearch','fClass','fTheme','fEp','fSort'].forEach(function(id){
+        $(id).addEventListener('input', renderWall);
+        $(id).addEventListener('change', renderWall);
       });
 
-      /* ---------- 畫風 / 世界 選項卡 ---------- */
-      function buildOptGrid(gridId, items, getVal, setVal, after){
-        var grid = $(gridId);
-        items.forEach(function(item){
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "opt"; b.dataset.name = item.name;
-          b.innerHTML = "<b>" + esc(item.name) + "</b><span>" + esc(item.desc) + "</span>";
-          b.addEventListener("click", function(){ setVal(item.name); paint(); if(after) after(); saveDraft(); });
-          grid.appendChild(b);
-        });
-        function paint(){
-          grid.querySelectorAll(".opt").forEach(function(o){ o.classList.toggle("on", o.dataset.name === getVal()); });
+      // Drive 縮圖偶爾會暫時讀不到，改用另一個 Google 圖片網址再試一次
+      document.addEventListener('error', function(e){
+        var img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.dataset.fallback) return;
+        var m = /drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=(w\d+)/.exec(img.src);
+        if (!m) return;
+        img.dataset.fallback = '1';
+        img.src = 'https://lh3.googleusercontent.com/d/' + m[1] + '=' + m[2];
+      }, true);
+
+      /* ---------- interactions ---------- */
+      function requireIdentity(){
+        var id = identity();
+        if (!id.className || !id.seatNo || !id.name){
+          var rc = $('rClass').value.trim(), rs = normSeat($('rSeat').value), rn = $('rName').value.trim();
+          if (rc && rs && rn){ id = { className: rc, seatNo: rs, name: rn }; saveIdentity(id); return id; }
+          toast('先填你的班級、座號、姓名，才能按讚／評分／留言喔');
+          return null;
         }
-        return paint;
+        return id;
       }
-      var paintArt = buildOptGrid("artGrid", ART_STYLES, function(){ return state.art; }, function(v){ state.art = v; });
-      var paintWorld = buildOptGrid("worldGrid", WORLDS, function(){ return state.world; }, function(v){ state.world = v; });
-
-      /* ---------- 呈現風格組裝器 ---------- */
-      var asm = $("assembler");
-      SEGMENTS.forEach(function(seg){
-        var label = document.createElement("div");
-        label.className = "seg-label"; label.textContent = seg.label;
-        asm.appendChild(label);
-        var chips = document.createElement("div");
-        chips.className = "chips";
-        seg.options.forEach(function(opt){
-          var c = document.createElement("button");
-          c.type = "button"; c.className = "chip"; c.textContent = opt; c.dataset.seg = seg.key; c.dataset.val = opt;
-          c.addEventListener("click", function(){
-            state.layout[seg.key] = opt;
-            paintAssembler(); saveDraft();
-          });
-          chips.appendChild(c);
-        });
-        asm.appendChild(chips);
-        if(seg.key === "panels"){
-          var f = document.createElement("div");
-          f.className = "field"; f.id = "panelsCustomField"; f.style.display = "none"; f.style.marginTop = ".6rem";
-          f.innerHTML = '<label for="panelsCustom">自己設計分格方式</label><input type="text" id="panelsCustom" placeholder="例：第一格全頁大圖，接著 2 格小格特寫，最後 1 格斜切收尾" />';
-          asm.appendChild(f);
+      var rateQueue = Promise.resolve();
+      function upsertRating(workId, patch){
+        var id = requireIdentity(); if (!id) return false;
+        var k = keyOf(id.className, id.seatNo, id.name);
+        var found = null;
+        state.ratings.forEach(function(r){ if (r.workId === workId && keyOf(r.className, r.seatNo, r.name) === k) found = r; });
+        if (!found){
+          found = { workId: workId, className: id.className, seatNo: id.seatNo, name: id.name, like: false, stars: 0 };
+          state.ratings.push(found);
         }
-      });
-      function layoutSentence(){
-        var p = state.layout;
-        var panels = p.panels === "自訂分格" ? (p.panelsCustom.trim() ? "自訂分格（" + p.panelsCustom.trim() + "）" : "自訂分格") : p.panels;
-        return [p.format, panels, p.bubble, p.sfx, p.color, p.ratio].join("＋");
-      }
-      function paintAssembler(){
-        asm.querySelectorAll(".chip").forEach(function(c){
-          c.classList.toggle("on", state.layout[c.dataset.seg] === c.dataset.val);
+        if (typeof patch.like !== 'undefined') found.like = patch.like;
+        if (typeof patch.stars !== 'undefined') found.stars = patch.stars;
+        var payload = { action: 'rate', workId: workId, className: id.className, seatNo: id.seatNo, name: id.name,
+                        like: found.like, stars: found.stars };
+        // 依序送出，連點時最後一次才會是最終結果
+        rateQueue = rateQueue.then(function(){ return gasPostRetry(payload, 3); }).catch(function(err){
+          toast('評分沒有存成功：' + err.message);
+          return loadFromGas().then(function(){ refreshAll(); syncReaderInteract(); });
         });
-        $("panelsCustomField").style.display = state.layout.panels === "自訂分格" ? "block" : "none";
-        var pc = $("panelsCustom");
-        if(pc && pc.value !== state.layout.panelsCustom) pc.value = state.layout.panelsCustom;
-        $("assembleOut").textContent = layoutSentence();
+        return true;
       }
-      document.addEventListener("input", function(e){
-        if(e.target && e.target.id === "panelsCustom"){
-          state.layout.panelsCustom = e.target.value;
-          $("assembleOut").textContent = layoutSentence();
-          saveDraft();
-        }
-      });
-      $("btnCopyAssemble").addEventListener("click", function(){
-        copyText(layoutSentence(), $("assembleNote"));
-      });
-
-      /* ---------- 角色摘要 ---------- */
-      function heroSummaryText(){
-        var h = state.hero;
-        var lines = [
-          "名字：" + val(h.name),
-          "年齡：" + val(h.age) + "／性別：" + val(h.gender),
-          "髮型：" + val(h.hair) + "／髮色：" + val(h.hairColor) + "／眼睛：" + val(h.eyes),
-          "服裝：" + val(h.outfit),
-          "個性：" + (h.traits.length ? h.traits.join("、") : "（未填寫）"),
-          "特殊能力：" + val(h.power),
-          "招牌台詞：" + val(h.quote),
-          "弱點：" + val(h.weak)
-        ];
-        return lines.join("\n");
-      }
-      function villainSummaryText(){
-        var v = state.villain;
-        var lines = [
-          "名字：" + val(v.name),
-          "和主角的關係：" + val(v.relation),
-          "來歷：" + val(v.origin),
-          "外型：" + val(v.look),
-          "服裝：" + val(v.outfit),
-          "個性：" + (v.traits.length ? v.traits.join("、") : "（未填寫）"),
-          "能力／武器：" + val(v.power),
-          "作惡動機：" + val(v.motive),
-          "招牌台詞：" + val(v.quote)
-        ];
-        return lines.join("\n");
-      }
-      function artText(){ return state.artCustom.trim() || state.art || "（未選擇）"; }
-      function artEn(){
-        if(state.artCustom.trim()) return "";
-        var found = ART_STYLES.filter(function(a){ return a.name === state.art; })[0];
-        return found ? found.en : "";
-      }
-      function worldText(){
-        var w = state.worldCustom.trim() || state.world || "（未選擇）";
-        var extra = [];
-        if(state.genres.length) extra.push("類型：" + state.genres.join("、"));
-        if(state.moods.length) extra.push("氣氛：" + state.moods.join("、"));
-        if(state.storyCore.trim()) extra.push("故事核心：" + state.storyCore.trim());
-        return extra.length ? w + "（" + extra.join("；") + "）" : w;
-      }
-      function refreshPreviews(){
-        var h = state.hero;
-        $("heroPreview").innerHTML =
-          "<h4>主角角色卡</h4><dl>" +
-          "<dt>名字</dt><dd>" + esc(val(h.name)) + "</dd>" +
-          "<dt>年齡／性別</dt><dd>" + esc(val(h.age)) + "／" + esc(val(h.gender)) + "</dd>" +
-          "<dt>髮型髮色</dt><dd>" + esc(val(h.hair)) + "，" + esc(val(h.hairColor)) + "</dd>" +
-          "<dt>眼睛</dt><dd>" + esc(val(h.eyes)) + "</dd>" +
-          "<dt>服裝</dt><dd>" + esc(val(h.outfit)) + "</dd>" +
-          "<dt>個性</dt><dd>" + esc(h.traits.length ? h.traits.join("、") : "（未填寫）") + "</dd>" +
-          "<dt>能力</dt><dd>" + esc(val(h.power)) + "</dd>" +
-          "<dt>弱點</dt><dd>" + esc(val(h.weak)) + "</dd></dl>";
-        $("heroPrompt").value =
-          "請畫出一位漫畫主角的角色設計圖：高品質日系漫畫風格，全身站立，純色背景。" +
-          "角色資料——名字：" + val(h.name, "主角") + "，" + val(h.age, "") + val(h.gender, "") + "，" +
-          "髮型是" + val(h.hair) + "，髮色" + val(h.hairColor) + "，眼睛是" + val(h.eyes) + "，" +
-          "穿著" + val(h.outfit) + "。個性" + (h.traits.length ? h.traits.join("、") : "（未設定）") + "，" +
-          "特殊能力是" + val(h.power) + "。表情自信，姿勢自然，線條清晰，色彩柔和，不要文字和浮水印。";
-        var v = state.villain;
-        $("vilPreview").innerHTML =
-          "<h4>反派角色卡</h4><dl>" +
-          "<dt>名字</dt><dd>" + esc(val(v.name)) + "</dd>" +
-          "<dt>關係</dt><dd>" + esc(val(v.relation)) + "</dd>" +
-          "<dt>外型</dt><dd>" + esc(val(v.look)) + "</dd>" +
-          "<dt>服裝</dt><dd>" + esc(val(v.outfit)) + "</dd>" +
-          "<dt>個性</dt><dd>" + esc(v.traits.length ? v.traits.join("、") : "（未填寫）") + "</dd>" +
-          "<dt>能力</dt><dd>" + esc(val(v.power)) + "</dd>" +
-          "<dt>動機</dt><dd>" + esc(val(v.motive)) + "</dd></dl>";
-        $("vilPrompt").value =
-          "請畫出一位漫畫反派的角色設計圖：高品質日系漫畫風格，全身站立，純色背景。" +
-          "角色資料——名字：" + val(v.name, "反派") + "，外型：" + val(v.look) + "，穿著" + val(v.outfit) + "。" +
-          "個性" + (v.traits.length ? v.traits.join("、") : "（未設定）") + "，能力是" + val(v.power) + "。" +
-          "氣勢強大、眼神銳利，線條清晰，不要文字和浮水印。";
-        refreshTurnaround();
-      }
-
-      /* ---------- 三視圖提示詞組裝 ---------- */
-      function buildTurnaround(){
-        var h = state.hero, t = state.turn;
-        var L = [];
-        L.push("請擔任專業日本動畫人物設計師、漫畫角色設計師及動畫美術監督，為即將製作的長篇漫畫建立一份完整的主角設定板。");
-        L.push("本設定板將作為後續所有漫畫分鏡、故事插畫、角色動作及動畫影片的最高優先級角色參考依據。");
-        L.push("");
-        L.push("【一、繪圖風格】");
-        L.push("採用高品質日系漫畫與動畫美術風格：細膩、自然且柔和的日系動畫線條；精緻且具有辨識度的角色五官；清晰的二次元人物輪廓；自然的人體結構與身體比例；柔和的色彩及細膩的賽璐珞上色；具有層次感的頭髮及服裝細節；專業日本動畫角色設定集的呈現方式。不使用3D建模、真人攝影或過度寫實風格。若提供原始角色參考圖片，必須完整保留原始圖片的角色特徵與美術風格，不得擅自重新設計人物。");
-        L.push("");
-        L.push("【二、角色基本資料】");
-        L.push("- 角色姓名：" + val(h.name));
-        L.push("- 性別：" + val(h.gender));
-        L.push("- 實際年齡：" + val(t.realAge, h.age));
-        L.push("- 外表年齡：" + val(t.lookAge));
-        L.push("- 身高：" + val(t.height));
-        L.push("- 體重：" + val(t.weight));
-        L.push("- 體型：" + val(t.body));
-        L.push("- 種族：" + val(t.race));
-        L.push("- 個性：" + (h.traits.length ? h.traits.join("、") : "（未填寫）"));
-        L.push("- 髮型：" + val(h.hair));
-        L.push("- 髮色：" + val(h.hairColor));
-        L.push("- 瞳孔顏色：" + val(h.eyes));
-        L.push("- 臉型與五官：" + val(t.face));
-        L.push("- 服裝設計：" + val(h.outfit));
-        L.push("- 鞋襪設計：" + val(t.shoes));
-        L.push("- 隨身配件：" + val(t.accessory));
-        L.push("- 特殊能力：" + val(h.power));
-        L.push("- 角色辨識特徵：" + val(t.signature));
-        L.push("- 左右側不對稱特徵：" + val(t.asym));
-        L.push("");
-        L.push("【三、全身人物三視圖】");
-        L.push("畫面左側占整體版面約60%，依序繪製：1. 正面全身視圖（Front View）。2. 左側90度全身視圖（Left Side View）。3. 背面全身視圖（Back View）。所有視角必須維持完全相同的角色設定：相同的頭身比例及身高、相同的臉型五官及髮型、相同的服裝版型色彩及配件、相同的四肢長度及體型、相同的頭頂肩膀腰部膝蓋及腳底水平位置。採用自然A字站姿，雙臂略微離開身體；使用正交投影、平視鏡頭；不使用誇張透視或特殊運鏡；完整呈現人物，不得裁切。若角色具有不對稱髮型、單側配件、傷疤、刺青、魔法環或特殊裝飾，必須嚴格維持其實際左右側位置，不得因視角改變而鏡像翻轉。");
-        L.push("");
-        L.push("【四、頭部與五官設定】");
-        L.push("畫面右上方排列六張頭部細節參考圖：1. 正面頭部特寫。2. 左側90度頭部特寫。3. 右側90度頭部特寫。4. 45度側臉特寫。5. 左眼及瞳孔特寫。6. 右眼及瞳孔特寫。清楚呈現：頭髮分線及髮絲走向、瀏海形狀及髮尾長度、眉毛形狀、眼睛形狀及瞳孔顏色、鼻型及嘴唇、耳朵形狀、下顎及臉部輪廓、特殊印記及角色辨識特徵。所有頭部視角必須為同一個角色，不得改變角色年齡、五官比例及外貌。");
-        L.push("");
-        L.push("【五、服裝與角色細節設定】");
-        L.push("畫面右下方排列六張局部細節參考圖：1. 上衣、領口及袖口細節。2. 下身服裝及腰部細節。3. 鞋襪或赤腳足部細節。4. 雙手、手指及手腕細節。5. 隨身配件、背包或角色專屬道具。6. 角色最具辨識度的特殊特徵。所有細節必須與全身三視圖完全一致；服裝的正面、側面及背面結構必須合理，配件不得憑空出現或消失。");
-        L.push("");
-        L.push("【六、角色一致性控制指令】");
-        L.push("將此角色設定板視為後續漫畫製作的唯一主要人物參考標準（Master Character Reference）。後續所有漫畫畫面必須鎖定：角色身分（Character Identity Lock）、臉部五官（Facial Features Lock）、髮型與髮色（Hairstyle Lock）、瞳孔顏色（Eye Color Lock）、身體比例（Body Proportion Lock）、服裝設計（Costume Lock）、配件位置（Accessory Lock）、左右側特徵（Asymmetry Lock）、角色色彩（Color Palette Lock）、繪畫風格（Art Style Lock）。允許依照劇情改變角色的表情、動作、姿勢、光線、鏡頭角度及背景，但不得擅自改變角色的基本外貌及設定。");
-        L.push("");
-        L.push("【七、輸出規格】");
-        L.push("16:9橫式構圖；高解析度，建議4K；純白色背景；專業動畫角色設定板排版；清楚且均勻的光線；所有人物完整呈現；適當留白及清楚的區域分隔；不出現文字、標題、LOGO及浮水印；不出現社群媒體或UI介面元素。");
-        L.push("");
-        L.push("【八、負面提示詞】");
-        L.push("禁止出現：" + NEG_PROMPT + "。");
-        return L.join("\n");
-      }
-      function refreshTurnaround(){
-        var tp = $("turnPrompt");
-        if(tp) tp.value = buildTurnaround();
-        var np = $("negPrompt");
-        if(np && !np.value) np.value = NEG_PROMPT;
-      }
-
-      /* ---------- 腳本頁 ---------- */
-      function renderPages(){
-        var wrap = $("pagesWrap");
-        wrap.innerHTML = "";
-        state.pages.forEach(function(pg, i){
-          var card = document.createElement("div");
-          card.className = "page-card";
-          card.innerHTML =
-            "<header><span class='pnum'>第 " + (i+1) + " 頁</span>" +
-            (state.pages.length > 1 ? "<button type='button' class='del-page' data-del='" + i + "'>刪除這一頁</button>" : "") +
-            "</header>" +
-            "<div class='field'><label>分格安排</label><input type='text' data-pg='" + i + "' data-k='layout' placeholder='例：共 4 格，第 1 格大格主角登場' value='" + esc(pg.layout) + "' /></div>" +
-            "<div class='field'><label>畫面描述（這一頁畫了什麼）</label><textarea rows='3' data-pg='" + i + "' data-k='scene' placeholder='例：早晨的魔法學院門口，主角背著書包跑進校門，差點撞到反派……'>" + esc(pg.scene) + "</textarea></div>" +
-            "<div class='grid2'>" +
-            "<div class='field'><label>對話</label><textarea rows='2' data-pg='" + i + "' data-k='dialogue' placeholder='例：主角：「糟糕，要遲到了！」'>" + esc(pg.dialogue) + "</textarea></div>" +
-            "<div class='field'><label>旁白</label><textarea rows='2' data-pg='" + i + "' data-k='narration' placeholder='例：這一天，命運的齒輪開始轉動……'>" + esc(pg.narration) + "</textarea></div>" +
-            "</div>" +
-            "<div class='field'><label>擬聲字</label><input type='text' data-pg='" + i + "' data-k='sfx' placeholder='例：咚咚咚、唰——' value='" + esc(pg.sfx) + "' /></div>";
-          wrap.appendChild(card);
-        });
-        $("pageCount").textContent = state.pages.length;
-        wrap.querySelectorAll("[data-pg]").forEach(function(el){
-          el.addEventListener("input", function(){
-            state.pages[+el.dataset.pg][el.dataset.k] = el.value;
-            delete state.pagePrompts[el.dataset.pg];
-            saveDraft();
-          });
-        });
-        wrap.querySelectorAll("[data-del]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            state.pages.splice(+btn.dataset.del, 1);
-            state.pagePrompts = {};
-            renderPages(); saveDraft();
-          });
-        });
-      }
-      $("btnAddPage").addEventListener("click", function(){
-        state.pages.push(blankPage());
-        renderPages(); saveDraft();
-        var cards = $("pagesWrap").querySelectorAll(".page-card");
-        var last = cards[cards.length - 1];
-        if(last) last.scrollIntoView({behavior:"smooth", block:"center"});
-      });
-
-      /* ---------- 提示詞工坊 ---------- */
-      function buildPagePrompt(i){
-        var pg = state.pages[i], h = state.hero;
-        var parts = [];
-        parts.push("請繪製漫畫第 " + (i+1) + " 頁。");
-        parts.push("【畫風】" + artText() + (artEn() ? "（" + artEn() + "）" : ""));
-        parts.push("【故事世界】" + worldText());
-        parts.push("【呈現風格】" + layoutSentence());
-        parts.push("【主角】" + val(h.name, "主角") + "，" + val(h.hair) + "髮型、" + val(h.hairColor) + "髮色、" + val(h.eyes) + "眼睛，穿著" + val(h.outfit) + "，個性" + (h.traits.length ? h.traits.join("、") : "（未設定）") + "。主角外型必須與三視圖設定板完全一致，不得改變髮型、髮色、瞳孔顏色、服裝與配件位置。");
-        if(pg.layout.trim()) parts.push("【分格安排】" + pg.layout.trim());
-        parts.push("【畫面內容】" + val(pg.scene, "（尚未填寫畫面）"));
-        if(pg.dialogue.trim()) parts.push("【對話】" + pg.dialogue.trim());
-        if(pg.narration.trim()) parts.push("【旁白】" + pg.narration.trim());
-        if(pg.sfx.trim()) parts.push("【擬聲字】" + pg.sfx.trim());
-        parts.push("【品質要求】線條清晰、色彩和諧、人物比例正確、手指數量正確，不要浮水印。");
-        return parts.join("\n");
-      }
-      function allPromptsText(){
-        return state.pages.map(function(_, i){ return getPagePrompt(i); }).join("\n\n----------\n\n");
-      }
-      function getPagePrompt(i){
-        if(state.pagePrompts[i] != null && state.pagePrompts[i] !== "") return state.pagePrompts[i];
-        return buildPagePrompt(i);
-      }
-      function renderWorkshop(){
-        var wrap = $("workshopWrap");
-        wrap.innerHTML = "";
-        state.pages.forEach(function(_, i){
-          var box = document.createElement("div");
-          box.className = "page-card";
-          box.innerHTML =
-            "<header><span class='pnum'>第 " + (i+1) + " 頁提示詞</span></header>" +
-            "<textarea class='prompt-box' rows='9' data-wp='" + i + "'>" + esc(getPagePrompt(i)) + "</textarea>" +
-            "<div class='btn-row'><button type='button' class='btn blue' data-wcopy='" + i + "'>複製這一頁</button><span class='copy-note' data-wnote='" + i + "'></span></div>";
-          wrap.appendChild(box);
-        });
-        wrap.querySelectorAll("[data-wp]").forEach(function(ta){
-          ta.addEventListener("input", function(){ state.pagePrompts[+ta.dataset.wp] = ta.value; saveDraft(); });
-        });
-        wrap.querySelectorAll("[data-wcopy]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var i = +btn.dataset.wcopy;
-            var ta = wrap.querySelector("[data-wp='" + i + "']");
-            copyText(ta.value, wrap.querySelector("[data-wnote='" + i + "']"));
-          });
-        });
-      }
-      $("btnCopyAllPrompts").addEventListener("click", function(){
-        renderWorkshopValues();
-        copyText(allPromptsText(), $("allPromptsNote"));
-      });
-      function renderWorkshopValues(){
-        document.querySelectorAll("[data-wp]").forEach(function(ta){
-          state.pagePrompts[+ta.dataset.wp] = ta.value;
-        });
-      }
-
-      /* ---------- 腳本文字 ---------- */
-      function scriptText(){
-        return state.pages.map(function(pg, i){
-          return "第 " + (i+1) + " 頁\n分格安排：" + val(pg.layout) + "\n畫面：" + val(pg.scene) + "\n對話：" + val(pg.dialogue) + "\n旁白：" + val(pg.narration) + "\n擬聲字：" + val(pg.sfx);
-        }).join("\n\n");
-      }
-      function collectPayload(){
-        return {
-          className: state.student.className.trim(),
-          seatNo: state.student.seatNo.trim(),
-          studentName: state.student.name.trim(),
-          workTitle: state.student.title.trim(),
-          hero: heroSummaryText(),
-          villain: villainSummaryText(),
-          artStyle: artText(),
-          background: worldText(),
-          layoutStyle: layoutSentence(),
-          turnaroundPrompt: buildTurnaround(),
-          script: scriptText(),
-          prompts: allPromptsText()
-        };
-      }
-
-      /* ---------- 送出 ---------- */
-      function renderSummary(){
-        var s = state.student;
-        $("submitSummary").innerHTML =
-          "<h4>送出前檢查</h4><dl>" +
-          "<dt>班級</dt><dd>" + esc(val(s.className)) + "</dd>" +
-          "<dt>座號</dt><dd>" + esc(val(s.seatNo)) + "</dd>" +
-          "<dt>姓名</dt><dd>" + esc(val(s.name)) + "</dd>" +
-          "<dt>作品名稱</dt><dd>" + esc(val(s.title)) + "</dd>" +
-          "<dt>主角</dt><dd>" + esc(val(state.hero.name)) + "</dd>" +
-          "<dt>反派</dt><dd>" + esc(val(state.villain.name)) + "</dd>" +
-          "<dt>畫風</dt><dd>" + esc(artText()) + "</dd>" +
-          "<dt>故事世界</dt><dd>" + esc(worldText()) + "</dd>" +
-          "<dt>呈現風格</dt><dd>" + esc(layoutSentence()) + "</dd>" +
-          "<dt>腳本頁數</dt><dd>" + state.pages.length + " 頁</dd></dl>";
-      }
-      function setStatus(kind, msg){
-        var el = $("submitStatus");
-        el.className = "status " + kind;
-        el.textContent = msg;
-      }
-      $("btnSubmit").addEventListener("click", function(){
-        var s = state.student;
-        if(!s.className.trim() || !s.seatNo.trim() || !s.name.trim()){
-          setStatus("err", "班級、座號、姓名還沒填好喔！先回到第 1 關把資料補上，再回來送出。");
+      function toggleLike(workId){
+        // like from card: identity may only exist in reader inputs; open reader if unknown
+        var id = identity();
+        if (!id.className){
+          openReader(workId);
+          toast('在下方填好你的班級、座號、姓名，再按讚喔');
           return;
         }
-        var btn = $("btnSubmit");
-        btn.disabled = true; btn.textContent = "送出中…";
-        var payload = collectPayload();
-        fetch(GAS_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: {"Content-Type": "text/plain;charset=utf-8"},
-          body: JSON.stringify(payload)
-        }).then(function(){
-          setStatus("ok", "送出完成！作品已經送往 Google 試算表。點右上角「填寫記錄」，重新整理試算表就能看到你和同學的作品。");
-        }).catch(function(){
-          setStatus("err", "網路好像有問題，送出失敗。可以先按「匯出 CSV 備份」把作品存下來，再告訴老師。");
-        }).finally(function(){
-          btn.disabled = false; btn.textContent = "送出到 Google 試算表";
+        var mine = myRating(workId);
+        if (upsertRating(workId, { like: !(mine && mine.like) })){
+          refreshAll();
+          if (state.readerWork && state.readerWork.id === workId) syncReaderInteract();
+          toast(mine && mine.like ? '已取消讚' : '送出一個讚 ♥');
+        }
+      }
+
+      /* ---------- reader ---------- */
+      function openReader(workId){
+        var w = null;
+        state.works.forEach(function(x){ if (x.id === workId) w = x; });
+        if (!w) return;
+        state.readerWork = w; state.readerPage = 0;
+        $('readerTitle').textContent = '第 ' + w.episode + ' 集：' + w.epTitle;
+        $('readerMeta').textContent = w.theme + ' ｜ ' + w.className + ' ' + w.seatNo + ' 號 ' + w.name + ' ｜ ' + w.format + ' ｜ 共 ' + w.pageCount + ' 頁' + (w.intro ? ' ｜ ' + w.intro : '');
+        var id = identity();
+        if (id.className){ $('rClass').value = id.className; $('rSeat').value = id.seatNo || ''; $('rName').value = id.name || ''; }
+        $('readerStatus').textContent = ''; $('commentText').value = '';
+        renderReaderPage(); syncReaderInteract(); renderComments();
+        $('readerOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeReader(){
+        $('readerOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+        state.readerWork = null;
+        refreshAll();
+      }
+      function renderReaderPage(){
+        var w = state.readerWork; if (!w) return;
+        var body = $('readerBody');
+        var pages = w.pages || [];
+        if (!pages.length){
+          body.innerHTML = '<p style="font-weight:700;color:var(--ink-soft);">這部作品沒有可顯示的頁面圖片。</p>';
+          return;
+        }
+        if (w.format === '橫式'){
+          var i = Math.min(state.readerPage, pages.length - 1);
+          body.innerHTML =
+            '<div class="reader-h"><img src="' + esc(pages[i]) + '" referrerpolicy="no-referrer" alt="第 ' + (i + 1) + ' 頁" /></div>' +
+            '<div class="reader-nav">' +
+              '<button class="btn" type="button" id="pgPrev" ' + (i === 0 ? 'disabled' : '') + '>← 上一頁</button>' +
+              '<span class="pg-ind num">' + (i + 1) + ' / ' + pages.length + '</span>' +
+              '<button class="btn" type="button" id="pgNext" ' + (i === pages.length - 1 ? 'disabled' : '') + '>下一頁 →</button>' +
+            '</div>';
+          $('pgPrev').addEventListener('click', function(){ state.readerPage = Math.max(0, state.readerPage - 1); renderReaderPage(); });
+          $('pgNext').addEventListener('click', function(){ state.readerPage = Math.min(pages.length - 1, state.readerPage + 1); renderReaderPage(); });
+        } else {
+          body.innerHTML = '<div class="reader-vertical">' + pages.map(function(p, idx){
+            return '<img src="' + esc(p) + '" referrerpolicy="no-referrer" alt="第 ' + (idx + 1) + ' 頁" loading="lazy" />';
+          }).join('') + '</div><p style="text-align:center;font-weight:800;color:var(--ink-soft);margin:.55rem 0 0;">直式漫畫：往下滑，慢慢讀完 ' + pages.length + ' 頁</p>';
+        }
+      }
+      function syncReaderInteract(){
+        var w = state.readerWork; if (!w) return;
+        var st = workStats(w.id);
+        var mine = myRating(w.id);
+        var lb = $('readerLike');
+        lb.textContent = mine && mine.like ? '♥ 已按讚（' + st.likes + '）' : '♡ 按讚（' + st.likes + '）';
+        lb.classList.toggle('liked', !!(mine && mine.like));
+        var rs = $('rateStars');
+        var myStars = mine ? mine.stars : 0;
+        rs.innerHTML = '';
+        for (var i = 1; i <= 5; i++){
+          (function(n){
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', n + ' 顆星');
+            if (n <= myStars) b.classList.add('on');
+            b.addEventListener('click', function(){
+              if (upsertRating(w.id, { stars: n })){
+                syncReaderInteract(); renderWall();
+                toast('你給了 ' + n + ' 顆星 ★');
+              }
+            });
+            rs.appendChild(b);
+          })(i);
+        }
+        $('rateSummary').textContent = st.starCount ? '平均 ' + st.avg.toFixed(1) + ' 顆星（' + st.starCount + ' 人評分）' : '還沒有人評分，來當第一個！';
+      }
+      function renderComments(){
+        var w = state.readerWork; if (!w) return;
+        var list = state.comments.filter(function(c){ return c.workId === w.id; });
+        $('commentList').innerHTML = list.length ? list.map(function(c){
+          return '<div class="comment"><div class="c-head">' + esc(c.className) + ' · ' + esc(c.seatNo) + ' 號 · ' + esc(c.name) + '</div><div class="c-body">' + esc(c.text) + '</div></div>';
+        }).join('') : '<p style="color:var(--ink-soft);font-weight:700;">還沒有評語，寫下第一句鼓勵吧！</p>';
+      }
+      $('readerLike').addEventListener('click', function(){
+        if (!state.readerWork) return;
+        var mine = myRating(state.readerWork.id);
+        if (upsertRating(state.readerWork.id, { like: !(mine && mine.like) })){
+          syncReaderInteract(); renderWall();
+        }
+      });
+      ['rClass','rSeat','rName'].forEach(function(id){
+        $(id).addEventListener('change', function(){
+          var rc = $('rClass').value.trim(), rs = normSeat($('rSeat').value), rn = $('rName').value.trim();
+          if (rc && rs && rn){ saveIdentity({ className: rc, seatNo: rs, name: rn }); syncReaderInteract(); }
         });
       });
+      $('submitComment').addEventListener('click', function(){
+        var w = state.readerWork; if (!w) return;
+        var rc = $('rClass').value.trim(), rs = normSeat($('rSeat').value), rn = $('rName').value.trim();
+        var text = $('commentText').value.trim();
+        var st = $('readerStatus');
+        if (!rc || !rs || !rn){ st.textContent = '請先填你的班級、座號、姓名（避免冒名留言）。'; st.className = 'status-line err'; return; }
+        if (!text){ st.textContent = '評語還沒寫喔。'; st.className = 'status-line err'; return; }
+        saveIdentity({ className: rc, seatNo: rs, name: rn });
+        var c = { workId: w.id, className: rc, seatNo: rs, name: rn, text: text, createdAt: new Date().toISOString() };
+        var btn = $('submitComment');
+        btn.disabled = true;
+        st.textContent = '評語送出中…'; st.className = 'status-line';
+        gasPost({ action: 'comment', workId: w.id, className: rc, seatNo: rs, name: rn, text: text }).then(function(){
+          state.comments.push(c);
+          if (state.readerWork === w){
+            $('commentText').value = '';
+            st.textContent = '評語送出！謝謝你的鼓勵。'; st.className = 'status-line ok';
+          }
+          renderComments(); renderWall(); renderGrades();
+        }).catch(function(err){
+          st.textContent = '評語沒有送出：' + err.message; st.className = 'status-line err';
+        }).finally(function(){ btn.disabled = false; });
+      });
 
-      /* ---------- CSV 匯出 ---------- */
-      function csvCell(v){
-        v = String(v == null ? "" : v);
-        return '"' + v.replace(/"/g, '""') + '"';
+      /* ---------- overlays ---------- */
+      document.querySelectorAll('[data-close]').forEach(function(el){
+        el.addEventListener('click', function(){
+          var id = el.getAttribute('data-close');
+          $(id).classList.remove('open');
+          document.body.style.overflow = '';
+          if (id === 'readerOverlay'){ state.readerWork = null; refreshAll(); }
+        });
+      });
+      document.querySelectorAll('.overlay').forEach(function(ov){
+        ov.addEventListener('click', function(e){
+          if (e.target === ov){ ov.classList.remove('open'); document.body.style.overflow = ''; if (ov.id === 'readerOverlay'){ state.readerWork = null; refreshAll(); } }
+        });
+      });
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape'){
+          document.querySelectorAll('.overlay.open').forEach(function(ov){ ov.classList.remove('open'); });
+          document.body.style.overflow = ''; state.readerWork = null; refreshAll();
+        }
+        if (state.readerWork && state.readerWork.format === '橫式' && $('readerOverlay').classList.contains('open')){
+          if (e.key === 'ArrowRight'){ state.readerPage = Math.min(state.readerWork.pages.length - 1, state.readerPage + 1); renderReaderPage(); }
+          if (e.key === 'ArrowLeft'){ state.readerPage = Math.max(0, state.readerPage - 1); renderReaderPage(); }
+        }
+      });
+
+      /* ---------- upload ---------- */
+      function openUpload(){
+        var id = identity();
+        if (id.className && !$('uName').value){
+          $('uClass').value = id.className; $('uSeat').value = id.seatNo || ''; $('uName').value = id.name || '';
+        }
+        $('uploadOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
       }
-      $("btnCsv").addEventListener("click", function(){
-        var d = collectPayload();
-        var headers = ["繳交時間","班級","座號","姓名","作品名稱","主角設定","反派設定","畫風","故事世界","呈現風格","三視圖提示詞","腳本","提示詞"];
-        var row = [new Date().toLocaleString("zh-TW"), d.className, d.seatNo, d.studentName, d.workTitle, d.hero, d.villain, d.artStyle, d.background, d.layoutStyle, d.turnaroundPrompt, d.script, d.prompts];
-        var csv = "\uFEFF" + headers.map(csvCell).join(",") + "\r\n" + row.map(csvCell).join(",") + "\r\n";
-        var blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
-        var a = document.createElement("a");
+      $('openUpload').addEventListener('click', openUpload);
+      $('emptyUpload').addEventListener('click', openUpload);
+      $('dropZone').addEventListener('click', function(){ $('uFiles').click(); });
+      $('dropZone').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('uFiles').click(); } });
+      $('dropZone').addEventListener('dragover', function(e){ e.preventDefault(); });
+      $('dropZone').addEventListener('drop', function(e){
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+      });
+      $('uFiles').addEventListener('change', function(){ addFiles($('uFiles').files); $('uFiles').value = ''; });
+
+      function addFiles(fileList){
+        var files = Array.prototype.slice.call(fileList).filter(function(f){ return f.type.indexOf('image/') === 0; });
+        if (!files.length){ toast('請選取圖片檔（JPG / PNG）'); return; }
+        // 依檔名數字排序（1、2、…、10），避免頁面順序亂掉
+        files.sort(function(a, b){ return a.name.localeCompare(b.name, 'zh-Hant', { numeric: true }); });
+        files.forEach(function(f){ state.uploadPages.push({ url: URL.createObjectURL(f), file: f }); });
+        renderThumbs();
+      }
+      function renderThumbs(){
+        var box = $('thumbs');
+        box.innerHTML = state.uploadPages.map(function(p, i){
+          return '<div class="thumb"><img src="' + p.url + '" alt="第 ' + (i + 1) + ' 頁預覽" /><span class="pg">' + (i + 1) + '</span>' +
+            '<div class="tbtns">' +
+            '<button type="button" data-mv="-1" data-i="' + i + '" aria-label="往前移">←</button>' +
+            '<button type="button" data-mv="1" data-i="' + i + '" aria-label="往後移">→</button>' +
+            '<button type="button" data-del="' + i + '" aria-label="刪除這一頁">✕</button>' +
+            '</div></div>';
+        }).join('');
+        box.querySelectorAll('[data-mv]').forEach(function(b){
+          b.addEventListener('click', function(){
+            var i = Number(b.getAttribute('data-i')), d = Number(b.getAttribute('data-mv'));
+            var j = i + d;
+            if (j < 0 || j >= state.uploadPages.length) return;
+            var tmp = state.uploadPages[i]; state.uploadPages[i] = state.uploadPages[j]; state.uploadPages[j] = tmp;
+            renderThumbs();
+          });
+        });
+        box.querySelectorAll('[data-del]').forEach(function(b){
+          b.addEventListener('click', function(){
+            URL.revokeObjectURL(state.uploadPages.splice(Number(b.getAttribute('data-del')), 1)[0].url);
+            renderThumbs();
+          });
+        });
+        var n = state.uploadPages.length;
+        var note = $('pageNote');
+        if (n === 0){ note.textContent = '尚未選取頁面（每集標準 9～12 頁）'; note.className = 'page-note'; }
+        else if (n >= 9 && n <= 12){ note.textContent = '共 ' + n + ' 頁，符合每集 9～12 頁的標準 ✔'; note.className = 'page-note ok'; }
+        else if (n < 9){ note.textContent = '共 ' + n + ' 頁，還差 ' + (9 - n) + ' 頁才滿 9 頁（不足會扣完成度分數）'; note.className = 'page-note warn'; }
+        else { note.textContent = '共 ' + n + ' 頁，超過 12 頁了（標準是 9～12 頁）'; note.className = 'page-note warn'; }
+      }
+
+      // 縮小並轉成 JPG：AI 生成的 PNG 常有好幾 MB，縮小後傳得快又穩
+      function pageToJpegBase64(page, pageNo){
+        return new Promise(function(resolve, reject){
+          var img = new Image();
+          img.onload = function(){
+            var scale = Math.min(1, 1600 / img.naturalWidth, 6000 / img.naturalHeight);
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            var ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            var url = c.toDataURL('image/jpeg', 0.86);
+            resolve(url.substring(url.indexOf(',') + 1));
+          };
+          img.onerror = function(){ reject(gasError('第 ' + pageNo + ' 頁的圖片打不開，請改存成 JPG 或 PNG 再選一次。')); };
+          img.src = page.url;
+        });
+      }
+
+      var uploadJob = null;
+      $('uploadForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        var className = $('uClass').value.trim(), seatNo = normSeat($('uSeat').value), name = $('uName').value.trim();
+        var theme = $('uTheme').value.trim(), episode = Number($('uEp').value), epTitle = $('uEpTitle').value.trim();
+        var format = document.querySelector('input[name="uFormat"]:checked').value;
+        var intro = $('uIntro').value.trim();
+        var st = $('uploadStatus');
+        if (!className || !seatNo || !name || !theme || !epTitle){ st.textContent = '班級、座號、姓名、主題、集標題都要填喔。'; st.className = 'status-line err'; return; }
+        if (!state.uploadPages.length){ st.textContent = '還沒有選取漫畫頁面圖片。'; st.className = 'status-line err'; return; }
+        saveIdentity({ className: className, seatNo: seatNo, name: name });
+        var btn = $('submitUpload');
+        btn.disabled = true;
+
+        var pages = state.uploadPages.slice();
+        // 內容沒變時重按「貼上作品牆」會沿用同一個編號，已傳好的頁面不用重傳
+        var info = { className: className, seatNo: seatNo, name: name, theme: theme, episode: episode,
+                     epTitle: epTitle, format: format, intro: intro };
+        var signature = JSON.stringify([info, pages.map(function(p){ return p.url; })]);
+        if (!uploadJob || uploadJob.signature !== signature){
+          uploadJob = { signature: signature, fileIds: [],
+                        id: 'w' + Date.now() + Math.random().toString(36).slice(2, 7) };
+        }
+        var job = uploadJob;
+        function send(extra){
+          return gasPostRetry(Object.assign({ uploadId: job.id }, info, extra), 4);
+        }
+        function sendPagesFrom(i){
+          if (i >= pages.length) return Promise.resolve();
+          st.textContent = '上傳中…第 ' + (i + 1) + ' / ' + pages.length + ' 頁，請不要關閉頁面。';
+          return pageToJpegBase64(pages[i], i + 1).then(function(b64){
+            return send({ action: 'uploadPage', index: i, mimeType: 'image/jpeg', data: b64 });
+          }).then(function(res){
+            job.fileIds[i] = res.fileId;
+            return sendPagesFrom(i + 1);
+          });
+        }
+
+        st.textContent = '正在連接 Google 後台…'; st.className = 'status-line';
+        loadFromGas().then(function(ok){
+          updateGasPill();
+          if (!ok) throw gasError(state.loadError);
+          if (state.backendVersion < BACKEND_VERSION) throw gasError(OLD_BACKEND_MSG);
+          return sendPagesFrom(job.fileIds.length);
+        }).then(function(){
+          st.textContent = '圖片都存好了，正在貼上作品牆…';
+          return send({ action: 'finishUpload', fileIds: job.fileIds });
+        }).then(function(res){
+          uploadJob = null;
+          return loadFromGas().then(function(){
+            if (!state.works.some(function(w){ return w.id === res.workId; })){
+              state.works.push(Object.assign({ id: res.workId, pageCount: res.pages.length, pages: res.pages,
+                                               createdAt: new Date().toISOString() }, info));
+            }
+            finishUpload('上傳完成！你的作品已經貼上作品牆了。');
+          });
+        }).catch(function(err){
+          btn.disabled = false;
+          st.textContent = '上傳沒有成功：' + err.message + ' 你填的資料和圖片都還在，可以再按一次「貼上作品牆」。';
+          st.className = 'status-line err';
+        });
+
+        function finishUpload(msg){
+          btn.disabled = false;
+          st.textContent = ''; st.className = 'status-line';
+          state.uploadPages.forEach(function(p){ URL.revokeObjectURL(p.url); });
+          state.uploadPages = []; renderThumbs();
+          $('uploadForm').reset();
+          $('uploadOverlay').classList.remove('open');
+          document.body.style.overflow = '';
+          showView('wallView');
+          refreshAll();
+          toast(msg);
+        }
+      });
+
+      /* ---------- grades ---------- */
+      function computeGrades(){
+        var students = {};
+        state.works.forEach(function(w){
+          var k = studentKey(w);
+          if (!students[k]) students[k] = { className: w.className, seatNo: w.seatNo, name: w.name, eps: {}, starSum: 0, starCount: 0, likes: 0, commentsGiven: 0 };
+          var s = students[k];
+          var cur = s.eps[w.episode];
+          if (!cur || w.pageCount > cur) s.eps[w.episode] = w.pageCount;
+        });
+        state.ratings.forEach(function(r){
+          // credit stars/likes to the work's author
+          var author = null;
+          state.works.forEach(function(w){ if (w.id === r.workId) author = studentKey(w); });
+          if (!author || !students[author]) return;
+          if (r.like) students[author].likes++;
+          if (r.stars > 0){ students[author].starSum += r.stars; students[author].starCount++; }
+        });
+        state.comments.forEach(function(c){
+          var k = keyOf(c.className, c.seatNo, c.name);
+          if (students[k]) students[k].commentsGiven++;
+        });
+        return Object.keys(students).map(function(k){
+          var s = students[k];
+          var completion = 0;
+          [1, 2, 3].forEach(function(ep){
+            var p = s.eps[ep];
+            if (typeof p === 'number') completion += (p >= 9 ? 20 : Math.max(0, 20 - (9 - p)));
+          });
+          var starScore = s.starCount ? Math.round((s.starSum / s.starCount) * 5 * 10) / 10 : 0;
+          var likeScore = Math.min(10, s.likes * 0.5);
+          var partScore = s.commentsGiven > 0 ? 5 : 0;
+          var p4 = s.eps[4];
+          var bonus = (typeof p4 === 'number' && p4 >= 9) ? 10 : 0;
+          var total = Math.min(100, completion + starScore + likeScore + partScore + bonus);
+          return { className: s.className, seatNo: s.seatNo, name: s.name, eps: s.eps,
+            completion: completion, starScore: starScore, likeScore: likeScore, partScore: partScore,
+            bonus: bonus, total: Math.round(total * 10) / 10 };
+        }).sort(function(a, b){
+          if (a.className !== b.className) return a.className.localeCompare(b.className, 'zh-Hant');
+          return Number(a.seatNo) - Number(b.seatNo);
+        });
+      }
+      function epDots(eps){
+        var html = '<span class="ep-dots">';
+        [1, 2, 3, 4].forEach(function(ep){
+          var p = eps[ep];
+          var cls = 'ep-dot';
+          if (typeof p === 'number'){
+            if (ep === 4) cls += p >= 9 ? ' bonus' : ' part';
+            else cls += p >= 9 ? ' done' : ' part';
+          }
+          html += '<span class="' + cls + '" title="第 ' + ep + ' 集' + (typeof p === 'number' ? '：' + p + ' 頁' : '：未上傳') + '">' + ep + '</span>';
+        });
+        return html + '</span>';
+      }
+      function renderGrades(){
+        var rows = computeGrades();
+        $('gradeEmpty').style.display = rows.length ? 'none' : 'block';
+        $('gradeBody').innerHTML = rows.map(function(g){
+          return '<tr><td>' + esc(g.className) + '</td><td class="num">' + esc(g.seatNo) + '</td><td class="name">' + esc(g.name) + '</td>' +
+            '<td>' + epDots(g.eps) + '</td>' +
+            '<td class="num">' + g.completion + '</td><td class="num">' + g.starScore + '</td><td class="num">' + g.likeScore + '</td>' +
+            '<td class="num">' + g.partScore + '</td><td class="num">' + (g.bonus ? '+' + g.bonus : '0') + '</td>' +
+            '<td class="total num">' + g.total + '</td></tr>';
+        }).join('');
+      }
+      $('exportCsv').addEventListener('click', function(){
+        var rows = computeGrades();
+        if (!rows.length){ toast('目前還沒有成績資料'); return; }
+        var lines = [['班級','座號','姓名','第1集頁數','第2集頁數','第3集頁數','第4集頁數','完成度(60)','星評(25)','人氣讚(10)','互評參與(5)','第4集加分','總分(100)']];
+        rows.forEach(function(g){
+          lines.push([g.className, g.seatNo, g.name, g.eps[1] || 0, g.eps[2] || 0, g.eps[3] || 0, g.eps[4] || 0,
+            g.completion, g.starScore, g.likeScore, g.partScore, g.bonus, g.total]);
+        });
+        var csv = '' + lines.map(function(r){
+          return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = "AI漫畫作品_" + (d.studentName || "未命名") + ".csv";
+        a.download = '漫畫作品牆成績.csv';
         document.body.appendChild(a); a.click();
         setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
-        setStatus("info", "CSV 備份已下載，可以交給老師手動貼到試算表。");
+        toast('成績 CSV 已下載');
       });
 
-      /* ---------- 下載 HTML ---------- */
-      function downloadHtml(){
-        var html = "<!doctype html>\n" + document.documentElement.outerHTML;
-        var blob = new Blob([html], {type:"text/html;charset=utf-8"});
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "ai-manga-classroom.html";
-        document.body.appendChild(a); a.click();
-        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      /* ---------- teacher / GAS ---------- */
+      function reportGasStatus(){
+        var st = $('gasStatus');
+        if (state.loadError){ st.textContent = state.loadError; st.className = 'status-line err'; }
+        else if (state.backendVersion < BACKEND_VERSION){ st.textContent = OLD_BACKEND_MSG; st.className = 'status-line err'; }
+        else { st.textContent = '已連接 Google 後台，作品牆會自動同步最新資料。'; st.className = 'status-line ok'; }
       }
-      $("btnDownloadTop").addEventListener("click", downloadHtml);
-      $("btnDownload2").addEventListener("click", downloadHtml);
-
-      /* ---------- 清除草稿 ---------- */
-      $("btnClearDraft").addEventListener("click", function(){
-        try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
-        location.reload();
+      $('checkGas').addEventListener('click', function(){
+        var out = $('checkResult'), btn = $('checkGas');
+        function show(msg, ok){ out.textContent = msg; out.className = 'status-line ' + (ok ? 'ok' : 'err'); }
+        btn.disabled = true;
+        out.textContent = '檢查中…'; out.className = 'status-line';
+        fetch(state.gasUrl + '?action=check', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+          if (!d.version || d.version < BACKEND_VERSION){ show('✕ ' + OLD_BACKEND_MSG, false); return; }
+          var lines = ['✓ 後台是新版',
+            d.sheet ? '✓ 試算表：' + d.sheet : '✕ 試算表打不開：' + (d.sheetError || d.error),
+            d.folder ? '✓ 圖片資料夾：' + d.folder : '✕ 圖片資料夾打不開：' + (d.folderError || d.error)];
+          if (!d.ok) lines.push('請在 Apps Script 執行一次「setup」並允許所有權限，再部署「新版本」。');
+          show(lines.join('\n'), d.ok);
+        }).catch(function(){
+          show('✕ 後台沒有正常回應。請確認部署設定：執行身分「我」、存取權「任何人」，而且網址和這個網頁裡的一樣。', false);
+        }).finally(function(){ btn.disabled = false; });
       });
 
-      /* ---------- 老師專區：複製 GAS ---------- */
-      $("btnCopyGas").addEventListener("click", function(){
-        copyText($("gasCode").textContent, $("gasNote"));
-      });
-
-      /* ---------- 初始化 ---------- */
-      loadDraft();
-      bindText("fClass", state.student, "className");
-      bindText("fSeat", state.student, "seatNo");
-      bindText("fName", state.student, "name");
-      bindText("fTitle", state.student, "title");
-      bindText("heroName", state.hero, "name", refreshPreviews);
-      bindText("heroAge", state.hero, "age", refreshPreviews);
-      bindText("heroGender", state.hero, "gender", refreshPreviews);
-      bindText("heroHair", state.hero, "hair", refreshPreviews);
-      bindText("heroHairColor", state.hero, "hairColor", refreshPreviews);
-      bindText("heroEyes", state.hero, "eyes", refreshPreviews);
-      bindText("heroOutfit", state.hero, "outfit", refreshPreviews);
-      bindText("heroPower", state.hero, "power", refreshPreviews);
-      bindText("heroQuote", state.hero, "quote", refreshPreviews);
-      bindText("heroWeak", state.hero, "weak", refreshPreviews);
-      bindText("tRealAge", state.turn, "realAge", refreshTurnaround);
-      bindText("tLookAge", state.turn, "lookAge", refreshTurnaround);
-      bindText("tHeight", state.turn, "height", refreshTurnaround);
-      bindText("tWeight", state.turn, "weight", refreshTurnaround);
-      bindText("tBody", state.turn, "body", refreshTurnaround);
-      bindText("tRace", state.turn, "race", refreshTurnaround);
-      bindText("tFace", state.turn, "face", refreshTurnaround);
-      bindText("tShoes", state.turn, "shoes", refreshTurnaround);
-      bindText("tAccessory", state.turn, "accessory", refreshTurnaround);
-      bindText("tSignature", state.turn, "signature", refreshTurnaround);
-      bindText("tAsym", state.turn, "asym", refreshTurnaround);
-      bindText("vilName", state.villain, "name", refreshPreviews);
-      bindText("vilRelation", state.villain, "relation", refreshPreviews);
-      bindText("vilOrigin", state.villain, "origin", refreshPreviews);
-      bindText("vilLook", state.villain, "look", refreshPreviews);
-      bindText("vilOutfit", state.villain, "outfit", refreshPreviews);
-      bindText("vilPower", state.villain, "power", refreshPreviews);
-      bindText("vilMotive", state.villain, "motive", refreshPreviews);
-      bindText("vilQuote", state.villain, "quote", refreshPreviews);
-      bindText("artCustom", state, "artCustom");
-      bindText("worldCustom", state, "worldCustom");
-      bindText("storyCore", state, "storyCore");
-      bindMulti("heroTraits", state.hero.traits, refreshPreviews);
-      bindMulti("vilTraits", state.villain.traits, refreshPreviews);
-      bindMulti("genres", state.genres);
-      bindMulti("moods", state.moods);
-      paintArt(); paintWorld();
-      paintAssembler();
-      renderPages();
-      refreshPreviews();
-      $("negPrompt").value = NEG_PROMPT;
-      gotoStep(1);
+      /* ---------- init ---------- */
+      renderThumbs();
+      updateGasPill();
+      $('wallHint').textContent = '正在從 Google 後台載入作品…';
+      function sync(){ return loadFromGas().then(function(){ refreshAll(); reportGasStatus(); }); }
+      sync();
+      // 像 Padlet 一樣自動更新；正在閱讀、填表或頁面在背景時先不更新
+      setInterval(function(){
+        if (document.hidden || pendingWrites > 0 || document.querySelector('.overlay.open')) return;
+        sync();
+      }, 60000);
     })();
     </script>
   </body>
